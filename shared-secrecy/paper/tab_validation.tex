@@ -1,11 +1,11 @@
 \begin{table}[tb]
 \centering
-\caption{Estimator validation on $X=S+N_A$ and $Y=S+N_B$, where $S$ is an AR(2) process driven by Gaussian, Laplace or binary innovations. Rates are in bits/s, and estimates are the mean $\pm$ standard deviation over twenty 60\,s windows. Every mean lies within 3.7\% of the true rate, and pairing windows of $X$ and $Y$ taken 10 windows apart gives means between $-0.05$ and $+0.07$ bits/s.}
+\caption{Estimator validation on $X=S+N_A$ and $Y=S+N_B$, where $S$ is an AR(2) process driven by Gaussian, Laplace or binary innovations. Rates are in bits/s, and estimates are the mean $\pm$ standard deviation over twenty 60\,s windows. Every mean lies within 3.7\% of the exact second-order rate, which equals the shared information for Gaussian innovations, and pairing windows of $X$ and $Y$ taken 10 windows apart gives means between $-0.05$ and $+0.07$ bits/s.}
 \label{tab:validation}
 \footnotesize
 \begin{tabular}{@{}rrrrr@{}}
 \toprule
-SNR & True & Gaussian & Laplace & Binary \\ \midrule
+SNR & Exact & Gaussian & Laplace & Binary \\ \midrule
 0.1 & 1.57 & 1.61 $\pm$ 0.27 & 1.53 $\pm$ 0.27 & 1.63 $\pm$ 0.32 \\
 0.3 & 5.83 & 5.68 $\pm$ 0.54 & 5.88 $\pm$ 0.52 & 5.76 $\pm$ 0.52 \\
 1 & 16.49 & 16.48 $\pm$ 0.57 & 16.37 $\pm$ 0.80 & 16.52 $\pm$ 0.54 \\

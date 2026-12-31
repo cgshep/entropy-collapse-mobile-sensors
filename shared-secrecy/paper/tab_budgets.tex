@@ -1,12 +1,12 @@
 \begin{table*}[t]
 \centering
-\caption{Shared-secrecy budgets. Cars: mean over 60\,s windows, range over six cars (three experiments, two cars each); each Eve column gives the budget that \emph{remains} given that adversary. NFC: bits per 500\,ms tap from trace features (best of three feature sets), with the lower bound of \cref{thm:resample} on the false-accept rate of any verifier on those features that accepts 95\% of genuine taps. Offices: median over hourly windows in working hours (Monday to Friday, 08:00--19:00) of the full recording; the last column pools nights and the weekend.}
+\caption{Shared-secrecy budgets. Cars: mean over 60\,s windows, given as the range over six recordings (three experiments, two cars each); each adversary column reports the budget that \emph{remains} given that adversary. NFC: bits per 500\,ms tap for the best of three feature sets, with the lower bound of \cref{thm:resample} on the false-accept rate (FAR) of any verifier on those features that accepts 95\% of genuine taps, i.e.\ at a true-accept rate (TAR) of 95\%. Offices: median over hourly windows in working hours (Monday to Friday, 08:00--19:00); the last column pools nights and the weekend.}
 \label{tab:budgets}
 \footnotesize
 \begin{tabular}{@{}llrrrr@{}}
 \toprule
 \multicolumn{6}{@{}l}{\textbf{Cars} (bits/s)} \\
-Signal & & No Eve & Following car (5 phones) & Third cabin phone & Cross-sensor app \\ \midrule
+Signal & & No adversary & Following car (5 phones) & Third cabin phone & Cross-sensor app \\ \midrule
 Acceleration, 3 axes & & 94.5--145.8 & 94.2--141.5 & 50.1--67.3 & 82.9--121.5 \\
 Vertical acceleration & & 17.3--28.9 & 17.5--26.9 & 14.3--18.5 & 16.8--26.0 \\
 Rotation rate, 3 axes & & 48.6--107.5 & 48.2--102.8 & 22.4--39.9 & 31.8--69.0 \\

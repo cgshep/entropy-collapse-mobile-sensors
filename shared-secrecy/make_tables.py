@@ -25,10 +25,10 @@ def budgets():
     J = pd.read_csv(R + "nfc_joint.csv")
     O = pd.read_csv(R + "office_summary.csv")
     Bb = pd.read_csv(R + "bar_budget.csv")
-    L = [r"\begin{table*}[t]", r"\centering", r"\caption{Shared-secrecy budgets. Cars: mean over 60\,s windows, range over six cars (three experiments, two cars each); each Eve column gives the budget that \emph{remains} given that adversary. NFC: bits per 500\,ms tap from trace features (best of three feature sets), with the lower bound of \cref{thm:resample} on the false-accept rate of any verifier on those features that accepts 95\% of genuine taps. Offices: median over hourly windows in working hours (Monday to Friday, 08:00--19:00) of the full recording; the last column pools nights and the weekend.}",
+    L = [r"\begin{table*}[t]", r"\centering", r"\caption{Shared-secrecy budgets. Cars: mean over 60\,s windows, given as the range over six recordings (three experiments, two cars each); each adversary column reports the budget that \emph{remains} given that adversary. NFC: bits per 500\,ms tap for the best of three feature sets, with the lower bound of \cref{thm:resample} on the false-accept rate (FAR) of any verifier on those features that accepts 95\% of genuine taps, i.e.\ at a true-accept rate (TAR) of 95\%. Offices: median over hourly windows in working hours (Monday to Friday, 08:00--19:00); the last column pools nights and the weekend.}",
          r"\label{tab:budgets}", r"\footnotesize", r"\begin{tabular}{@{}llrrrr@{}}", r"\toprule"]
     L.append(r"\multicolumn{6}{@{}l}{\textbf{Cars} (bits/s)} \\")
-    L.append(r"Signal & & No Eve & Following car (5 phones) & Third cabin phone & Cross-sensor app \\ \midrule")
+    L.append(r"Signal & & No adversary & Following car (5 phones) & Third cabin phone & Cross-sensor app \\ \midrule")
     names = dict(acc3="Acceleration, 3 axes", acc_v="Vertical acceleration", gyr3="Rotation rate, 3 axes", gyr_z="Yaw rate")
     for s in ["acc3", "acc_v", "gyr3", "gyr_z"]:
         g = C[C.signal == s].pivot_table(index=["exp", "car"], columns="eve", values="mean")
@@ -81,7 +81,7 @@ def fastzip():
     names = dict(acc_v="Vert.\\ accel.", acc_h="Horiz.\\ accel.", gyr="Yaw rate", bar="Pressure", fused="Fused")
     pct = lambda x: f"{100 * x:.1f}" if x >= .001 else f"{100 * x:.3f}"
     L = [r"\begin{table*}[t]", r"\centering",
-         r"\caption{Attacks on our FastZIP pipeline, tested on experiments 5 and 3 after training on the other. Rates are per 10\,s chunk (20\,s for pressure) in percent. \emph{Replay}: a fingerprint from the other trip; \emph{1 guess}: the best greedy master fingerprint (of 1{,}024 for the fused scheme); \emph{Follow}: the following car with an oracle time shift. Information (bits per chunk) is from held-out code lengths: $H$ of one phone's fingerprint, $I$ shared with a co-located phone, and $I$ given the following car ($|$F) or a third cabin phone ($|$C). Commitments: string length, $\log_2$ of guesses for a uniform guess, and the median and share opened within $2^{60}$ guesses for our attack.}",
+         r"\caption{Attacks on FastZIP's fingerprints as re-implemented here, tested on experiments 5 and 3 after training on the other. Acceptance is per 10\,s chunk (20\,s for pressure). \emph{Replay}: a fingerprint from the other trip; \emph{1 guess}: the best master fingerprint (the first of 1{,}024 for the fused fingerprint); \emph{Follow}: the following car with an oracle time shift. Information is in bits per chunk, from held-out code lengths: $H$ of one phone's fingerprint, $I$ shared with a co-located phone, and $I$ given the following car ($|$F) or a third cabin phone ($|$C). Fuzzy commitment: string length in bits, $\log_2$ of the expected number of uniformly random guesses, and, for our attack, the median $\log_2$ of guesses and the share opened within $2^{60}$. FastZIP itself uses a fuzzy PAKE, to which the last four columns do not apply.}",
          r"\label{tab:fastzip}", r"\footnotesize\setlength{\tabcolsep}{3.6pt}", r"\begin{tabular}{@{}llrrrrrrrrrrrr@{}}", r"\toprule",
          r" & & \multicolumn{4}{c}{Acceptance (\%)} & \multicolumn{4}{c}{Information (bits)} & \multicolumn{4}{c}{Fuzzy commitment} \\ \cmidrule(lr){3-6}\cmidrule(lr){7-10}\cmidrule(l){11-14}",
          r"Fingerprint & Exp. & Genuine & Replay & 1 guess & Follow & $H$ & $I$ & $I|$F & $I|$C & Bits & Uniform & Median & $\le2^{60}$ \\ \midrule"]
@@ -112,10 +112,10 @@ def validation():
     L = [r"\begin{table}[tb]", r"\centering",
          r"\caption{Estimator validation on $X=S+N_A$ and $Y=S+N_B$, where $S$ is an AR(2) process driven by Gaussian, Laplace or binary innovations. "
          r"Rates are in bits/s, and estimates are the mean $\pm$ standard deviation over twenty 60\,s windows. "
-         f"Every mean lies within {err:.1f}\\% of the true rate, and pairing windows of $X$ and $Y$ taken 10 windows apart gives means between "
+         f"Every mean lies within {err:.1f}\\% of the exact second-order rate, which equals the shared information for Gaussian innovations, and pairing windows of $X$ and $Y$ taken 10 windows apart gives means between "
          f"${V.null_mean.min():+.2f}$ and ${V.null_mean.max():+.2f}$ bits/s.}}",
          r"\label{tab:validation}", r"\footnotesize", r"\begin{tabular}{@{}rrrrr@{}}", r"\toprule",
-         r"SNR & True & Gaussian & Laplace & Binary \\ \midrule"]
+         r"SNR & Exact & Gaussian & Laplace & Binary \\ \midrule"]
     for snr, g in V.groupby("snr", sort=True):
         g = g.set_index("innovations")
         cells = [f"{g.loc[i, 'est_mean']:.2f} $\\pm$ {g.loc[i, 'est_sd']:.2f}" for i in inn]
@@ -139,7 +139,7 @@ def verifier():
     V = pd.concat([pd.read_csv(R + "verifier_windows.csv"), pd.read_csv(R + "verifier_windows_hf.csv")])
     names = {"acc_v": "Vert.\\ accel., 0.3--45\\,Hz", "acc_v_hf": "Vert.\\ accel., 4--45\\,Hz", "gyr": "Yaw rate, 0.3--45\\,Hz"}
     L = [r"\begin{table*}[t]", r"\centering",
-         r"\caption{The phase-only verifier on experiments 5 and 3 (prior fitted on the other). A window sums the scores of $k$ chunks of 10\,s spaced 20\,s apart and takes the best of five residual lags. \emph{Replay} pairs a window with every window of the other experiment's recordings (counts in parentheses); if Alice's phases were uniform and independent, its rate could not exceed $5\cdot2^{-\gamma}$, which is $4.8\cdot10^{-6}$ at $\gamma=20$ and $4.7\cdot10^{-9}$ at $\gamma=30$. \emph{Follow}: the following car with an oracle time shift.}",
+         r"\caption{The phase-only verifier on experiments 5 and 3, with its prior fitted on the other. A window sums the scores of $k$ chunks of 10\,s spaced 20\,s apart and takes the best of five residual lags. \emph{Replay} pairs a window with every window of the other experiment's recordings (number accepted in parentheses). If the phases of $A$'s recording were uniform and independent, its rate could not exceed $5\cdot2^{-\gamma}$, i.e.\ $4.8\cdot10^{-6}$ at $\gamma=20$ and $4.7\cdot10^{-9}$ at $\gamma=30$. \emph{Follow}: the following car with an oracle time shift.}",
          r"\label{tab:verifier}", r"\footnotesize", r"\begin{tabular}{@{}llrrrrrrrr@{}}", r"\toprule",
          r" & & & Median & \multicolumn{2}{c}{Genuine (\%)} & \multicolumn{2}{c}{Replay} & \multicolumn{2}{c}{Follow (\%)} \\ \cmidrule(lr){5-6}\cmidrule(lr){7-8}\cmidrule(l){9-10}",
          r"Signal & Exp. & $k$ & bits & $\gamma=20$ & $\gamma=30$ & $\gamma=20$ & $\gamma=30$ & $\gamma=20$ & $\gamma=30$ \\ \midrule"]

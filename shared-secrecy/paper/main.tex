@@ -12,12 +12,16 @@
 \theoremstyle{definition}
 \newtheorem{definition}{Definition}
 
-\newcommand{\B}[1]{B(#1)}
+\newcommand{\B}[1]{\beta(#1)}
 \newcommand{\I}{I}
 \newcommand{\E}{\mathbb{E}}
+\newcommand{\runin}[1]{\par\addvspace{3pt plus 1pt}\noindent\textbf{#1.}\enspace\ignorespaces}
 \newcommand{\todo}[1]{\textcolor{red}{[#1]}}
-\crefname{section}{\S}{\S\S}
-\Crefname{section}{\S}{\S\S}
+\crefformat{section}{\S#2#1#3}
+\Crefformat{section}{\S#2#1#3}
+\crefmultiformat{section}{\S#2#1#3}{ and~\S#2#1#3}{, \S#2#1#3}{ and~\S#2#1#3}
+\crefformat{subsection}{\S#2#1#3}
+\Crefformat{subsection}{\S#2#1#3}
 \crefname{theorem}{Theorem}{Theorems}
 \crefname{definition}{Definition}{Definitions}
 
@@ -30,7 +34,7 @@
 
 \IEEEtitleabstractindextext{%
 \begin{abstract}
-Zero-interaction pairing, zero-interaction authentication and ambient-sensing proximity checks let devices trust each other because their sensors observed the same surroundings. These schemes are usually evaluated against attacks chosen by their designers, with key lengths set by counting fingerprint bits or by testing the entropy of one device's fingerprint. In this work, we treat one device's recording as the key in Maurer's bounds for authentication and secret-key agreement. It follows that the conditional mutual information $\I(X;Y\mid Z)$ between two devices' recordings, given the adversary's observations, limits every protocol that relies on context alone, including those built on Diffie--Hellman or password-authenticated key exchange. This shared-secrecy budget bounds the success of impersonation, the key length and the work of an offline guesser. A likelihood-ratio verifier meets the impersonation bound without master contexts, provided its model is correct. On three public datasets, phones in the same moving car share 95--146 bits/s across three accelerometer axes, of which a following car removes at most 7\%. FastZIP's vertical-acceleration fingerprint has 23.5 of 24 bits of entropy per chunk, yet shares only 3.5--4.0 bits with the neighbouring phone, and we open FastZIP-style fuzzy commitments after a median of $2^{21}$ to $2^{69}$ guesses. For 500\,ms NFC taps, any verifier that accepts 95\% of genuine taps must also accept 7--84\% of random replays, and a single recorded trace passes trained checks 86--98\% of the time. A phase-only likelihood-ratio verifier recovers 10--13 times more shared information than FastZIP from road vibration, but its assumption fails for yaw rate.
+Zero-interaction pairing and proximity detection allow two devices to trust one another because their sensors recorded the same surroundings, e.g.\ the vibration of a car or the magnetic field around a payment terminal. However, such schemes are evaluated one at a time, against attacks that their designers anticipate, and their keys are judged by the entropy of one device's fingerprint. In this paper, we show that any scheme that relies on context alone is limited by the information that the two recordings share beyond what the adversary observes, and that this shared-secrecy budget can be estimated from data. It determines how often impersonation must succeed and, where the key is derived from context, the length of that key and the cost of guessing it. Two phones in a moving car share an estimated 170--290\,bits in 10\,s of vertical acceleration, but the 24-bit fingerprints that FastZIP, a recent pairing scheme, derives from them share only about 4\,bits. Had FastZIP protected its fingerprints with the fuzzy commitments of earlier schemes, an attacker who had recorded only other cars would open them after a median of $2^{21}$--$2^{69}$ guesses. For NFC taps, we estimate that any verifier on the features of one sensor that accepts 95\% of genuine taps must also accept at least 34--84\% of replays, depending on the sensor. Consequently, context-based keys should be sized by what two devices share, for which the entropy of either fingerprint is no substitute.
 \end{abstract}
 
 \begin{IEEEkeywords}
