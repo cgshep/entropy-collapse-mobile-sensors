@@ -16,7 +16,7 @@ def rng_(v, fmt="{:.0f}"):
     return a if a == b else f"{a}--{b}"
 
 
-m4 = lambda x: f"{x:.4f}".replace("-", "$-$")
+m4 = lambda x: f"{0.0 if abs(x) < 5e-5 else x:.4f}".replace("-", "$-$")
 
 
 def budgets():
@@ -25,7 +25,7 @@ def budgets():
     J = pd.read_csv(R + "nfc_joint.csv")
     O = pd.read_csv(R + "office_summary.csv")
     Bb = pd.read_csv(R + "bar_budget.csv")
-    L = [r"\begin{table*}[t]", r"\centering", r"\caption{Shared-secrecy budgets. Cars: mean over 60\,s windows, range over six cars (three experiments, two cars each); each Eve column gives the budget that \emph{remains} given that adversary. NFC: bits per 500\,ms tap from trace features (best of three feature sets), with the lower bound of \cref{thm:resample} on the false-accept rate of any verifier on those features that accepts 95\% of genuine taps. Offices: median over hourly windows between 08:00 and 19:00.}",
+    L = [r"\begin{table*}[t]", r"\centering", r"\caption{Shared-secrecy budgets. Cars: mean over 60\,s windows, range over six cars (three experiments, two cars each); each Eve column gives the budget that \emph{remains} given that adversary. NFC: bits per 500\,ms tap from trace features (best of three feature sets), with the lower bound of \cref{thm:resample} on the false-accept rate of any verifier on those features that accepts 95\% of genuine taps. Offices: median over hourly windows in working hours (Monday to Friday, 08:00--19:00) of the full recording; the last column pools nights and the weekend.}",
          r"\label{tab:budgets}", r"\footnotesize", r"\begin{tabular}{@{}llrrrr@{}}", r"\toprule"]
     L.append(r"\multicolumn{6}{@{}l}{\textbf{Cars} (bits/s)} \\")
     L.append(r"Signal & & No Eve & Following car (5 phones) & Third cabin phone & Cross-sensor app \\ \midrule")
@@ -49,18 +49,18 @@ def budgets():
         k = 14 if r.level == "ms" else 35
         L.append(f"All seven ({k} features) & {r.n} & {I:.2f} & {rem} & {th.floor_exact(I, .05):.2f} & \\\\")
     L.append(r"\midrule")
-    L.append(r"\multicolumn{6}{@{}l}{\textbf{Offices} (bits/s, daytime)} \\")
-    L.append(r"Sensor & & Same room & Given adjacent room & Interquartile range & Night median \\ \midrule")
+    L.append(r"\multicolumn{6}{@{}l}{\textbf{Offices} (bits/s, working hours)} \\")
+    L.append(r"Sensor & & Same room & Given adjacent room & Interquartile range & Off-hours median \\ \midrule")
     on = dict(lux="Light", bar="Pressure", hum="Humidity", tmp="Temperature")
     for s in ["lux", "bar", "hum", "tmp"]:
-        d = O[(O.sensor == s) & O.day].iloc[0]
-        n = O[(O.sensor == s) & ~O.day].iloc[0]
+        d = O[(O.sensor == s) & (O.period == "work")].iloc[0]
+        n = O[(O.sensor == s) & (O.period == "off")].iloc[0]
         L.append(f"{on[s]} & & {m4(d['median'])} & {m4(d.adjacent_median)} & {m4(d.q25)}--{m4(d.q75)} & {m4(n['median'])} \\\\")
-    nul = O[O.day].null_median.median()
-    L.append(f"Shuffled pairs (null) & & {m4(nul)} & & & \\\\")
+    nul = O[O.period == "work"].null_median.median()
+    L.append(f"Time-shifted pairs (null) & & {m4(nul)} & & & \\\\")
     L += [r"\bottomrule", r"\end{tabular}", r"\\[2pt]{\scriptsize $^\ast$Two phones per car, 300\,s windows, experiments 3 and 5 only.}", r"\end{table*}"]
     open(P + "tab_budgets.tex", "w").write("\n".join(L) + "\n")
-    d = O[(O.sensor == "bar") & O.day].iloc[0]["median"], O[(O.sensor == "lux") & O.day].iloc[0]["median"]
+    d = O[(O.sensor == "bar") & (O.period == "work")].iloc[0]["median"], O[(O.sensor == "lux") & (O.period == "work")].iloc[0]["median"]
     return dict(ttkbar=th.time_to_key(d[0]) / 3600, ttklux=th.time_to_key(d[1]) / 60)
 
 
@@ -107,10 +107,19 @@ def fastzip():
 
 def validation():
     V = pd.read_csv(R + "estimator_validation.csv")
-    L = [r"\begin{table}[tb]", r"\centering", r"\caption{Estimator validation on $X=S+N_A$, $Y=S+N_B$ with an AR(2) shared signal $S$. Rates in bits/s; estimates are the mean $\pm$ standard deviation over twenty 60\,s windows. The null pairs windows of $X$ and $Y$ taken 10 windows apart.}",
-         r"\label{tab:validation}", r"\footnotesize", r"\begin{tabular}{@{}rlrrrr@{}}", r"\toprule", r"SNR & Innovations & True & Estimate & Error & Null \\ \midrule"]
-    for _, r in V.iterrows():
-        L.append(f"{r.snr:g} & {r.innovations} & {r.true:.2f} & {r.est_mean:.2f} $\\pm$ {r.est_sd:.2f} & {100 * r.rel_err:+.1f}\\% & {r.null_mean:+.2f} \\\\")
+    inn = ["gauss", "laplace", "binary"]
+    err = 100 * V.rel_err.abs().max()
+    L = [r"\begin{table}[tb]", r"\centering",
+         r"\caption{Estimator validation on $X=S+N_A$ and $Y=S+N_B$, where $S$ is an AR(2) process driven by Gaussian, Laplace or binary innovations. "
+         r"Rates are in bits/s, and estimates are the mean $\pm$ standard deviation over twenty 60\,s windows. "
+         f"Every mean lies within {err:.1f}\\% of the true rate, and pairing windows of $X$ and $Y$ taken 10 windows apart gives means between "
+         f"${V.null_mean.min():+.2f}$ and ${V.null_mean.max():+.2f}$ bits/s.}}",
+         r"\label{tab:validation}", r"\footnotesize", r"\begin{tabular}{@{}rrrrr@{}}", r"\toprule",
+         r"SNR & True & Gaussian & Laplace & Binary \\ \midrule"]
+    for snr, g in V.groupby("snr", sort=True):
+        g = g.set_index("innovations")
+        cells = [f"{g.loc[i, 'est_mean']:.2f} $\\pm$ {g.loc[i, 'est_sd']:.2f}" for i in inn]
+        L.append(f"{snr:g} & {g['true'].iloc[0]:.2f} & " + " & ".join(cells) + r" \\")
     L += [r"\bottomrule", r"\end{tabular}", r"\end{table}"]
     open(P + "tab_validation.tex", "w").write("\n".join(L) + "\n")
 

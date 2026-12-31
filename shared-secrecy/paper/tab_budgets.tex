@@ -1,6 +1,6 @@
 \begin{table*}[t]
 \centering
-\caption{Shared-secrecy budgets. Cars: mean over 60\,s windows, range over six cars (three experiments, two cars each); each Eve column gives the budget that \emph{remains} given that adversary. NFC: bits per 500\,ms tap from trace features (best of three feature sets), with the lower bound of \cref{thm:resample} on the false-accept rate of any verifier on those features that accepts 95\% of genuine taps. Offices: median over hourly windows between 08:00 and 19:00.}
+\caption{Shared-secrecy budgets. Cars: mean over 60\,s windows, range over six cars (three experiments, two cars each); each Eve column gives the budget that \emph{remains} given that adversary. NFC: bits per 500\,ms tap from trace features (best of three feature sets), with the lower bound of \cref{thm:resample} on the false-accept rate of any verifier on those features that accepts 95\% of genuine taps. Offices: median over hourly windows in working hours (Monday to Friday, 08:00--19:00) of the full recording; the last column pools nights and the weekend.}
 \label{tab:budgets}
 \footnotesize
 \begin{tabular}{@{}llrrrr@{}}
@@ -25,13 +25,13 @@ Gravity & 411 & 0.09 & 0.06 & 0.84 & \\
 All seven (14 features) & 164 & 1.63 & 0.16 & 0.25 & \\
 All seven (35 features) & 164 & 3.46 & -- & 0.07 & \\
 \midrule
-\multicolumn{6}{@{}l}{\textbf{Offices} (bits/s, daytime)} \\
-Sensor & & Same room & Given adjacent room & Interquartile range & Night median \\ \midrule
-Light & & 0.2263 & 0.2212 & 0.1379--0.3360 & 0.0015 \\
-Pressure & & 0.0049 & 0.0052 & 0.0005--0.0118 & 0.0005 \\
-Humidity & & 0.0023 & 0.0021 & $-$0.0004--0.0053 & $-$0.0021 \\
-Temperature & & 0.0009 & 0.0003 & $-$0.0074--0.0089 & $-$0.0042 \\
-Shuffled pairs (null) & & $-$0.0003 & & & \\
+\multicolumn{6}{@{}l}{\textbf{Offices} (bits/s, working hours)} \\
+Sensor & & Same room & Given adjacent room & Interquartile range & Off-hours median \\ \midrule
+Light & & 0.2225 & 0.2110 & 0.1305--0.4508 & 0.0016 \\
+Pressure & & 0.0069 & 0.0053 & 0.0013--0.0231 & 0.0021 \\
+Humidity & & 0.0018 & 0.0017 & $-$0.0010--0.0050 & $-$0.0002 \\
+Temperature & & 0.0000 & $-$0.0004 & $-$0.0077--0.0074 & $-$0.0004 \\
+Time-shifted pairs (null) & & 0.0001 & & & \\
 \bottomrule
 \end{tabular}
 \\[2pt]{\scriptsize $^\ast$Two phones per car, 300\,s windows, experiments 3 and 5 only.}
