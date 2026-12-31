@@ -15,7 +15,7 @@ This section discusses what our bounds and measurements imply for the design of 
 
 \paragraph*{Signals should be local to the two devices} In cars, cabin motion is shared with everyone in the cabin, and the gyroscope and accelerometer leak information about each other. A design that must resist a passenger's phone or a malicious app needs signals that are local to the two devices, rather than signals of the vehicle as a whole.
 
-\paragraph*{Short interactions cannot carry security alone} A 500\,ms tap has a budget of a few bits. Ambient sensing can therefore add only a modest factor to another mechanism, such as distance bounding, and cannot replace it.
+\paragraph*{Short interactions cannot carry security alone} A 500\,ms tap has a budget of a few bits. Ambient sensing can therefore add only a modest factor to another mechanism, such as distance bounding, and cannot replace it. Fomichev et al.\ reached a similar conclusion from measured error rates~\cite{perils}.
 
 \paragraph*{Datasets certify little without a model} $N$ recordings can certify at most about $\log_2 N$ bits of min-entropy (\cref{sec:measure}). Claims beyond this rest on modelling assumptions, which should be stated and tested.
 
