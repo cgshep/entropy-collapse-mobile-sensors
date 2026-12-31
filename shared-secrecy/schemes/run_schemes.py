@@ -173,7 +173,7 @@ def office(a):
         W = perils.windows(b, n)
         X.append(W), sur.append(perils.windows(q, n).sum(1)), tag.append(np.full(len(W), s))
         half.append((np.arange(len(W)) >= len(W) // 2).astype(int)), slot.append(np.arange(len(W)))
-        a = h[:len(W) * n:n] + 1                          # local time (CET); day 0 is Thursday 1 January 1970
+        a = h[:len(W) * n:n]                              # the tags log local time; day 0 is Thursday 1 January 1970
         work.append((a % 24 >= 8) & (a % 24 + w * n / 3600 <= 18) & ((a // 24 + 3) % 7 < 5))
     X, tag, half, sur, slot, work = map(np.concatenate, (X, tag, half, sur, slot, work))
     room = (tag - 1) // 8
