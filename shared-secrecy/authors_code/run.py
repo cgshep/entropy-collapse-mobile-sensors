@@ -7,7 +7,7 @@ are redirected. Needs Python 3.8 and requirements.txt.
   python run.py follow EXP          following car: our time shift every 20 s on the raw recording, then their processing
   python run.py pair EXP SENSOR     their evaluation of co-located phones (every pair of chunks aligned)
   python run.py similar EXP CAR     their similar-context attacker for every combination of sensors; prints one row per pair
-EXP is sim-adv (experiment 3) or diff-adv (experiment 5); keys comes first."""
+EXP is sim-adv (experiment 3), diff-adv (experiment 5) or diff-park (experiment 4); keys comes first."""
 import gzip
 import itertools
 import json
@@ -73,7 +73,7 @@ def follow():
     sys.path.append(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
     import fastzip_data as fd
     S = signals()
-    path = gc.SIM_ADV_PATH if e == gc.SIM_ADV else gc.DIFF_ADV_PATH
+    path = {gc.SIM_ADV: gc.SIM_ADV_PATH, gc.DIFF_ADV: gc.DIFF_ADV_PATH, gc.DIFF_PARK: gc.DIFF_PARK_PATH}[e]
     raw = {s: {k: v.iloc[:, :-1].values for k, v in read_data_files(path, s).items()} for s in ("acc", "gyrW", "bar")}
     out = {}
     for c in (0, 1):

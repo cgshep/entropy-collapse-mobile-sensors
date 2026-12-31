@@ -2,7 +2,7 @@
 Reads results/{min_entropy_nist,fuzzy_min_entropy,offline_guessing}.csv; writes results/commitment_cost.csv."""
 import pandas as pd
 
-R = "results/"
+from pipeline import RESULTS as R
 PUBLISHED = dict(acc_v=.43, acc_h=.19, gyr=.05, bar=.05, fused=.33)   # FastZIP paper, Section 6.5 and Figure 10; gyr and bar are upper limits
 
 if __name__ == "__main__":

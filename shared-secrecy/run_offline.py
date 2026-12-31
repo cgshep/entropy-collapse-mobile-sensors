@@ -1,6 +1,13 @@
 """Offline guessing of FastZIP fuzzy commitments, and the gyroscope-only app.
-job(name, FP) is self-contained so that jobs can run in parallel processes."""
+
+Usage: python run_offline.py FP.pkl OFFLINE.pkl     writes results/offline_guessing.csv and, for the
+figure, the number of guesses for every commitment"""
+import pickle
+import sys
+from concurrent.futures import ProcessPoolExecutor
+
 import numpy as np
+import pandas as pd
 
 import fastzip_data as fd
 import fingerprint_attacks as fa
@@ -72,3 +79,24 @@ def gyro_only(npz, FP, e, m, step=5, seed=0):
     acc = np.mean([fa.match(P[ae[:, j], :, j], be[ae[:, j], :, j], m).mean() for j in range(10)])
     pr = np.mean([fa.match(P[ae[:, i] & ae[:, j], :, j], be[ae[:, i] & ae[:, j], :, i], m).mean() for i, j in fa.PAIRS])
     return dict(exp=e, mod=m, bit_accuracy=own, accept_same_phone=acc, accept_other_phone=pr)
+
+
+def job(a):
+    return offline(*a)
+
+
+if __name__ == "__main__":
+    FP = pickle.load(open(sys.argv[1], "rb"))
+    J = [(FP, e, m) for m in ("fused", "gyr", "acc_h", "bar", "acc_v") for e in ("exp-5_adv", "exp-3_adv")]
+    with ProcessPoolExecutor(4) as ex:
+        O = list(ex.map(job, J))
+    pickle.dump(O, open(sys.argv[2], "wb"))
+    rows = []
+    for r in O:
+        g = r["guesses"]
+        rows.append(dict(exp=r["exp"], mod=r["scheme"], commit_bits=r["bits"], errors=r["errors"], runs=r["runs"], legit=r["legit"], uniform=r["nominal"],
+                         median=np.median(g), q10=np.quantile(g, .1), q90=np.quantile(g, .9), open40=(g <= 40).mean(),
+                         open60=(g <= 60).mean(), open80=(g <= 80).mean(), never=np.isinf(g).mean()))
+    D = pd.DataFrame(rows).replace(np.inf, np.nan)
+    D.to_csv(pl.RESULTS + "offline_guessing.csv", index=False)
+    print(D.round(3).to_string())

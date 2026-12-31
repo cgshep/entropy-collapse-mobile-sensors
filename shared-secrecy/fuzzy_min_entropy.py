@@ -90,9 +90,9 @@ if __name__ == "__main__":
         A = pd.DataFrame(ex.map(call, [(best_guess, FP, e, m) for m in pl.MODS + ["fused"] for e in EXPS]))
     A = A.drop(columns='errors_per_session')
     print(A.round(4).to_string())
-    A.to_csv("results/fuzzy_min_entropy.csv", index=False)
+    A.to_csv(pl.RESULTS + "fuzzy_min_entropy.csv", index=False)
     # lengths that the FastZIP paper's min-entropy (0.43, 0.19 and 0.33 bits per bit, the last read off its Figure 10) calls for
     with ProcessPoolExecutor(4) as ex:
         S = pd.DataFrame(ex.map(call, [(scaled, FP, e, m, c) for m, c in (("acc_v", 20), ("acc_h", 43), ("fused", 8)) for e in EXPS]))
     print(S.round(3).to_string())
-    S.to_csv("results/lengthened_commitments.csv", index=False)
+    S.to_csv(pl.RESULTS + "lengthened_commitments.csv", index=False)

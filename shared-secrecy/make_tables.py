@@ -9,6 +9,7 @@ HERE = Path(__file__).resolve().parent
 R, P = str(HERE / "results") + "/", str(HERE / "paper") + "/"
 NAMES = dict(acc_v="Vert.\\ accel.", acc_h="Horiz.\\ accel.", gyr="Yaw rate", bar="Pressure", fused="Fused")
 EXPS = ["exp-5_adv", "exp-3_adv"]
+PUB = dict(acc_v="0.43", acc_h="0.19", gyr="$<$0.05", bar="$<$0.05", fused="0.33")          # FastZIP paper, Section 6.5 and Figure 10
 
 
 def pct(x):
@@ -22,18 +23,20 @@ def fastzip():
     C = pd.read_csv(R + "commitment_cost.csv")
     O = pd.read_csv(R + "offline_guessing.csv")
     G = pd.read_csv(R + "guess_seeds.csv")
-    pub = dict(acc_v="0.43", acc_h="0.19", gyr="$<$0.05", bar="$<$0.05", fused="0.33")
+    T = pd.read_csv(R + "genuine.csv")
+    big = lambda x: f"{x:,}".replace(",", "{,}")
+    n = F[F.exp.isin(EXPS)].chunks
     L = [r"\begin{table*}[t]", r"\centering",
-         r"\caption{FastZIP's fingerprints as re-implemented here, tested on experiments 5 and 3 after training on the other. Acceptance is per 10\,s chunk (20\,s for pressure), over 2{,}159--11{,}505 fingerprints per row. \emph{Genuine}: a co-located phone; \emph{Replay}: a random fingerprint from the other experiment; \emph{1 guess}: the best fixed fingerprint, averaged over 20 random choices of its training sample; \emph{Follow}: the following car with an oracle time shift. Min-entropy is in bits per fingerprint bit from the NIST SP~800-90B suite, as published for FastZIP~\cite{fastzip} and as measured here on both experiments together. Fuzzy commitment: string length; its min-entropy at our measured rate; $-\log_2$ of the probability that a uniformly random guess and the best fixed guess open it; and, for our guessing attack, the median $\log_2$ of guesses and the share opened within $2^{60}$. FastZIP itself uses a fuzzy PAKE, to which the last six columns do not apply.}",
+         r"\caption{FastZIP's fingerprints, computed by its authors' code and tested on experiments 5 and 3 after training on the other. Acceptance is per 10\,s chunk (20\,s for pressure), over " + big(n.min()) + "--" + big(n.max()) + r" fingerprints per row. \emph{Genuine}: a co-located phone in the authors' evaluation, which aligns every pair of chunks; \emph{Replay}: a random fingerprint from the other experiment; \emph{1 guess}: the best fixed fingerprint, averaged over 20 random choices of its training sample; \emph{Follow}: the following car with an oracle time shift. Min-entropy is in bits per fingerprint bit from the NIST SP~800-90B suite, as published for FastZIP~\cite{fastzip} and as measured here on both experiments together (\emph{Here}). Fuzzy commitment: string length; its min-entropy at our measured rate; $-\log_2$ of the probability that a uniformly random guess and the best fixed guess open it; and, for our guessing attack, the median $\log_2$ of guesses and the share opened within $2^{60}$. FastZIP itself uses a fuzzy PAKE, to which the last six columns do not apply.}",
          r"\label{tab:fastzip}", r"\footnotesize\setlength{\tabcolsep}{3.8pt}", r"\begin{tabular}{@{}llrrrrrrrrrrrr@{}}", r"\toprule",
          r" & & \multicolumn{4}{c}{Acceptance (\%)} & \multicolumn{2}{c}{Min-entropy} & \multicolumn{6}{c}{Fuzzy commitment (bits)} \\ \cmidrule(lr){3-6}\cmidrule(lr){7-8}\cmidrule(l){9-14}",
-         r"Fingerprint & Exp. & Genuine & Replay & 1 guess & Follow & \cite{fastzip} & Ours & Length & Min-ent. & Uniform & 1 guess & Median & $\le2^{60}$ \\ \midrule"]
+         r"Fingerprint & Exp. & Genuine & Replay & 1 guess & Follow & \cite{fastzip} & Here & Length & Min-ent. & Uniform & 1 guess & Median & $\le2^{60}$ \\ \midrule"]
     for m in NAMES:
         for e in EXPS:
-            s, f, c, o, g = (D[(D.exp == e) & (D["mod"] == m)].iloc[0] for D in (S, F, C, O, G))
+            s, f, c, o, g, q = (D[(D.exp == e) & (D["mod"] == m)].iloc[0] for D in (S, F, C, O, G, T))
             one = e == EXPS[0]
-            ent = f"{pub[m]} & {c.h_ours:.2f}" if one else " & "
-            L.append(f"{NAMES[m] if one else ''} & {e[4]} & {100 * s.tar:.0f} & {pct(s.replay)} & {g.chunk:.1f} & {100 * f.follow:.1f} & {ent} & "
+            ent = f"{PUB[m]} & {c.h_ours:.{2 if c.h_ours > .1 else 3}f}" if one else " & "
+            L.append(f"{NAMES[m] if one else ''} & {e[4]} & {100 * q.genuine:.0f} & {pct(s.replay)} & {g.chunk:.1f} & {100 * f.follow:.1f} & {ent} & "
                      f"{int(c.bits)} & {c.min_entropy:.0f} & {c.uniform:.1f} & {c.one_guess:.1f} & {c['median']:.1f} & {100 * o.open60:.0f}\\% \\\\")
         if m != "fused":
             L.append(r"\addlinespace[1pt]")
@@ -46,7 +49,7 @@ def sessions():
     S = pd.read_csv(R + "fastzip_sessions.csv")
     base = dict(acc_v=6, acc_h=5, gyr=4, bar=5, fused=2)
     L = [r"\begin{table*}[t]", r"\centering",
-         r"\caption{One string submitted to a FastZIP session. The string is as long as the FastZIP paper requires (\emph{Req.}), rounded up to whole chunks; the lower half triples it, which is the most that the paper advises for non-uniform bits. \emph{Accepted}: within the error tolerance. \emph{Close}: within twice the tolerance, where the FastZIP paper considers the key open to an offline search. Values are percentages of sessions, except that \emph{Uniform} gives $\log_2$ of the probability for a guess at uniformly random bits. \emph{Guess}: one fixed string chosen on the other experiment (number of sessions in parentheses). \emph{Follow}: the following car. \emph{Cabin}: another phone in the same car, which is also the genuine rate.}",
+         r"\caption{One string submitted to a FastZIP session. The string is as long as the FastZIP paper requires (\emph{Req.}), rounded up to whole chunks; the lower half triples it, which is the most that the paper advises for non-uniform bits. \emph{Accepted}: within the error tolerance. \emph{Close}: within twice the tolerance, where the FastZIP paper considers the key open to an offline search. Values are percentages of sessions, except that \emph{Uniform} gives $\log_2$ of the probability for a guess at uniformly random bits. \emph{Guess}: one fixed string chosen on the other experiment (number of sessions in parentheses). \emph{Follow}: the following car. \emph{Cabin}: another phone in the same car, whose chunks are not aligned to those of the session.}",
          r"\label{tab:sessions}", r"\footnotesize\setlength{\tabcolsep}{4.6pt}", r"\begin{tabular}{@{}llrrrrrrrrrrr@{}}", r"\toprule",
          r" & & \multicolumn{2}{c}{Bits} & & \multicolumn{4}{c}{Accepted (\%)} & \multicolumn{4}{c}{Close (\%)} \\ \cmidrule(lr){3-4}\cmidrule(lr){6-9}\cmidrule(l){10-13}",
          r"Fingerprint & Exp. & Req. & Used & Sessions & Uniform & Guess & Follow & Cabin & Uniform & Guess & Follow & Cabin \\ \midrule"]
@@ -125,30 +128,34 @@ def verifier():
     open(P + "tab_verifier.tex", "w").write("\n".join(L) + "\n")
 
 
-def authors_code():
-    """Our re-implementation beside the FastZIP authors' own code."""
-    D = pd.read_csv(R + "authors_code.csv").set_index(["exp", "mod", "measure"])
-    pub = dict(acc_v="0.43", acc_h="0.19", gyr="$<$0.05", bar="$<$0.05", fused="0.33")
+def reimplementation():
+    """The FastZIP authors' code beside our re-implementation."""
+    D = {}
+    for c, d in (("theirs", R), ("ours", R + "reimplementation/")):
+        S = pd.read_csv(d + "fastzip_sessions.csv").drop_duplicates(["exp", "mod"]).set_index(["exp", "mod"])          # the shorter sessions come first
+        D[c] = S, pd.read_csv(d + "commitment_cost.csv").set_index(["exp", "mod"]), pd.read_csv(d + "fastzip_fingerprints.csv").set_index(["exp", "mod"])
     L = [r"\begin{table}[t]", r"\centering",
-         r"\caption{Our re-implementation (\emph{Ours}) and the FastZIP authors' code (\emph{Theirs}) on the same recordings. The attacks and session lengths are those of \cref{tab:fastzip,tab:sessions}. Published min-entropies are from the FastZIP paper~\cite{fastzip}.}",
+         r"\caption{The FastZIP authors' code (\emph{Theirs}), used in the main text, and our re-implementation (\emph{Ours}) on the same recordings. The attacks and session lengths are those of \cref{tab:fastzip,tab:sessions}. Published min-entropies are from the FastZIP paper~\cite{fastzip}.}",
          r"\label{tab:authors}", r"\footnotesize\setlength{\tabcolsep}{4.2pt}", r"\begin{tabular}{@{}lrrrr@{}}", r"\toprule",
-         r"Min-entropy per bit & & Published & Ours & Theirs \\ \midrule"]
+         r"Min-entropy per bit & & Published & Theirs & Ours \\ \midrule"]
     for m in NAMES:
-        r = D.loc[("both", m, "min-entropy per bit")]
-        L.append(f"{NAMES[m]} & & {pub[m]} & {r.ours:.3f} & {r.authors:.3f} \\\\")
+        L.append(f"{NAMES[m]} & & {PUB[m]} & " + " & ".join(f"{D[c][1].h_ours[EXPS[0], m]:.3f}" for c in D) + r" \\")
     L += [r"\midrule", r" & \multicolumn{2}{c}{Experiment 5} & \multicolumn{2}{c}{Experiment 3} \\ \cmidrule(lr){2-3}\cmidrule(l){4-5}",
-          r" & Ours & Theirs & Ours & Theirs \\ \midrule"]
-    row = lambda lab, m, k, f: L.append(f"{lab} & " + " & ".join(f(D.loc[(e, m, k)][c]) for e in EXPS for c in ("ours", "authors")) + r" \\")
-    f0, f1 = lambda x: f"{100 * x:.0f}", lambda x: f"{x:.1f}"
+          r" & Theirs & Ours & Theirs & Ours \\ \midrule"]
+    row = lambda lab, k, m, col, f: L.append(f"{lab} & " + " & ".join(f(D[c][k][col][e, m]) for e in EXPS for c in D) + r" \\")
+    whole = lambda x: f"{100 * x:.0f}"
+    L.append(r"\multicolumn{5}{@{}l}{\emph{Co-located chunks accepted, not aligned (\%)}} \\")
+    for m in NAMES:
+        row(NAMES[m], 2, m, "tar", whole)
     for m, lab in (("bar", "Pressure"), ("fused", "Fused")):
-        L.append(rf"\multicolumn{{5}}{{@{{}}l}}{{\emph{{{lab}, share of sessions (\%)}}}} \\")
+        L += [r"\addlinespace[2pt]", rf"\multicolumn{{5}}{{@{{}}l}}{{\emph{{{lab}, share of sessions (\%)}}}} \\"]
         for k, n in (("accept_guess", "Best guess accepted"), ("close_guess", "Best guess close"), ("accept_follow", "Following car accepted"),
                      ("close_follow", "Following car close"), ("accept_cabin", "Cabin phone accepted")):
-            row(n, m, "session " + k, f0 if "cabin" in k else pct)
-        L.append(r"\addlinespace[2pt]")
-    L.append(r"\multicolumn{5}{@{}l}{\emph{Fuzzy commitment, median $\log_2$ guesses}} \\")
+            if (m, k) != ("fused", "accept_guess"):                                     # none in either version
+                row(n, 0, m, k, whole if "cabin" in k else pct)
+    L += [r"\addlinespace[2pt]", r"\multicolumn{5}{@{}l}{\emph{Fuzzy commitment, median $\log_2$ guesses}} \\"]
     for m in NAMES:
-        row(NAMES[m], m, "commitment median (log2)", f1)
+        row(NAMES[m], 1, m, "median", lambda x: f"{x:.1f}")
     L += [r"\bottomrule", r"\end{tabular}", r"\end{table}"]
     open(P + "tab_authors.tex", "w").write("\n".join(L) + "\n")
 
@@ -156,6 +163,6 @@ def authors_code():
 if __name__ == "__main__":
     fastzip()
     sessions()
-    authors_code()
+    reimplementation()
     nfc()
     verifier()

@@ -1,39 +1,45 @@
 \begin{table}[t]
 \centering
-\caption{Our re-implementation (\emph{Ours}) and the FastZIP authors' code (\emph{Theirs}) on the same recordings. The attacks and session lengths are those of \cref{tab:fastzip,tab:sessions}. Published min-entropies are from the FastZIP paper~\cite{fastzip}.}
+\caption{The FastZIP authors' code (\emph{Theirs}), used in the main text, and our re-implementation (\emph{Ours}) on the same recordings. The attacks and session lengths are those of \cref{tab:fastzip,tab:sessions}. Published min-entropies are from the FastZIP paper~\cite{fastzip}.}
 \label{tab:authors}
 \footnotesize\setlength{\tabcolsep}{4.2pt}
 \begin{tabular}{@{}lrrrr@{}}
 \toprule
-Min-entropy per bit & & Published & Ours & Theirs \\ \midrule
-Vert.\ accel. & & 0.43 & 0.565 & 0.422 \\
-Horiz.\ accel. & & 0.19 & 0.213 & 0.228 \\
-Yaw rate & & $<$0.05 & 0.067 & 0.047 \\
+Min-entropy per bit & & Published & Theirs & Ours \\ \midrule
+Vert.\ accel. & & 0.43 & 0.422 & 0.565 \\
+Horiz.\ accel. & & 0.19 & 0.228 & 0.213 \\
+Yaw rate & & $<$0.05 & 0.047 & 0.067 \\
 Pressure & & $<$0.05 & 0.045 & 0.045 \\
-Fused & & 0.33 & 0.281 & 0.322 \\
+Fused & & 0.33 & 0.324 & 0.281 \\
 \midrule
  & \multicolumn{2}{c}{Experiment 5} & \multicolumn{2}{c}{Experiment 3} \\ \cmidrule(lr){2-3}\cmidrule(l){4-5}
- & Ours & Theirs & Ours & Theirs \\ \midrule
+ & Theirs & Ours & Theirs & Ours \\ \midrule
+\multicolumn{5}{@{}l}{\emph{Co-located chunks accepted, not aligned (\%)}} \\
+Vert.\ accel. & 68 & 71 & 66 & 61 \\
+Horiz.\ accel. & 71 & 86 & 83 & 91 \\
+Yaw rate & 82 & 88 & 85 & 91 \\
+Pressure & 82 & 85 & 75 & 79 \\
+Fused & 68 & 82 & 76 & 81 \\
+\addlinespace[2pt]
 \multicolumn{5}{@{}l}{\emph{Pressure, share of sessions (\%)}} \\
-Best guess accepted & 3.0 & 3.3 & 4.3 & 5.1 \\
-Best guess close & 5.2 & 5.8 & 6.4 & 7.4 \\
-Following car accepted & 27.8 & 26.1 & 9.4 & 9.1 \\
-Following car close & 58.1 & 53.1 & 28.5 & 26.8 \\
-Cabin phone accepted & 66 & 62 & 52 & 45 \\
+Best guess accepted & 3.3 & 3.0 & 5.1 & 4.3 \\
+Best guess close & 5.8 & 5.2 & 7.4 & 6.4 \\
+Following car accepted & 26.1 & 27.8 & 9.1 & 9.4 \\
+Following car close & 53.1 & 58.1 & 26.8 & 28.5 \\
+Cabin phone accepted & 62 & 66 & 45 & 52 \\
 \addlinespace[2pt]
 \multicolumn{5}{@{}l}{\emph{Fused, share of sessions (\%)}} \\
-Best guess accepted & 0 & 0 & 0 & 0 \\
-Best guess close & 14.4 & 12.4 & 16.7 & 13.3 \\
-Following car accepted & 5.7 & 4.2 & 2.6 & 2.7 \\
-Following car close & 88.6 & 86.1 & 72.6 & 73.4 \\
-Cabin phone accepted & 85 & 72 & 84 & 79 \\
+Best guess close & 14.5 & 14.4 & 17.2 & 16.7 \\
+Following car accepted & 3.6 & 5.7 & 2.9 & 2.6 \\
+Following car close & 88.5 & 88.6 & 71.7 & 72.6 \\
+Cabin phone accepted & 72 & 85 & 79 & 84 \\
 \addlinespace[2pt]
 \multicolumn{5}{@{}l}{\emph{Fuzzy commitment, median $\log_2$ guesses}} \\
-Vert.\ accel. & 37.7 & 39.0 & 36.1 & 35.2 \\
-Horiz.\ accel. & 27.3 & 29.5 & 28.1 & 26.9 \\
-Yaw rate & 67.5 & 66.6 & 68.6 & 67.9 \\
-Pressure & 21.0 & 22.1 & 28.0 & 30.2 \\
-Fused & 42.5 & 42.7 & 45.6 & 45.1 \\
+Vert.\ accel. & 39.0 & 37.7 & 35.2 & 36.1 \\
+Horiz.\ accel. & 29.5 & 27.3 & 26.0 & 28.1 \\
+Yaw rate & 66.6 & 67.5 & 67.9 & 68.6 \\
+Pressure & 22.1 & 21.0 & 30.2 & 28.0 \\
+Fused & 43.0 & 42.5 & 46.0 & 45.6 \\
 \bottomrule
 \end{tabular}
 \end{table}

@@ -61,4 +61,4 @@ if __name__ == "__main__":
     rows = [dict(mod=m, sample=n, nbits=len(x), h=h, worst=min(est, key=est.get) if est else "", ones=x.mean())
             for (m, n, x), (h, est, _) in zip(jobs, R)]
     print(pd.DataFrame(rows).to_string())
-    pd.DataFrame(rows).to_csv("results/min_entropy_nist.csv", index=False)
+    pd.DataFrame(rows).to_csv(pl.RESULTS + "min_entropy_nist.csv", index=False)

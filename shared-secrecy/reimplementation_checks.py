@@ -8,7 +8,8 @@ pipeline; authors_code/ runs theirs.
 3. Their similar-context attacker submits the other car's chunk that best matches ONE sensor, among
    those within 45 s, instead of one time shift for all sensors.
 
-Usage: python reimplementation_checks.py NPZ_DIR FP.pkl     writes results/reimplementation_checks.csv"""
+Usage: python reimplementation_checks.py NPZ_DIR FP.pkl     writes
+results/reimplementation/reimplementation_checks.csv"""
 import itertools
 import pickle
 import sys
@@ -110,5 +111,5 @@ if __name__ == "__main__":
                     add("similar context, this sensor", m, a)
                     add("similar context, all sensors", m, b)
     D = pd.DataFrame(rows)
-    D.to_csv("results/reimplementation_checks.csv", index=False)
+    D.to_csv("results/reimplementation/reimplementation_checks.csv", index=False)
     print(D.round(4).to_string())

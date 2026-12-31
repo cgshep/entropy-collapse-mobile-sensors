@@ -6,10 +6,13 @@ offsets between phones are removed once per recording (fastzip_data.load) instea
 of cross-correlating every chunk pair, because a real verifier never sees both
 signals.
 """
+import os
+
 import numpy as np
 from scipy.ndimage import gaussian_filter1d
 from scipy.signal import find_peaks, lfilter, savgol_filter
 
+RESULTS = os.environ.get("RESULTS", "results") + "/"      # results/ holds the authors' fingerprints, results/reimplementation/ ours
 MODS = ["acc_v", "acc_h", "gyr", "bar"]
 CFG = {  # fs, chunk s, step s, bits, point spacing, similarity threshold (bits), bias
     "acc_v": dict(fs=100, chunk=10, bits=24, step=43, need=17, bias=1.5e-4, alpha=.16, p=-30.4, snr=1.08, npk=11),

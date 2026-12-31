@@ -8,7 +8,8 @@ Four strings are tested: the best fixed guess from the other experiment, a rando
 string from the other experiment, and the string recorded at the same time by the following car
 (oracle time shift) or by another phone in the cabin.
 
-Usage: python sessions.py NPZ_DIR FP.pkl     writes results/fastzip_sessions.csv and
+Usage: python sessions.py NPZ_DIR|FOLLOW.pkl FP.pkl     (FOLLOW.pkl: following-car fingerprints already
+computed by authors_code/collect.py)     writes results/fastzip_sessions.csv and
 results/following_car.csv (the following car's acceptance per chunk)"""
 import pickle
 import sys
@@ -113,10 +114,13 @@ def job(a):
 if __name__ == "__main__":
     npz, fp = sys.argv[1:]
     FP = pickle.load(open(fp, "rb"))
-    with ProcessPoolExecutor(2) as ex:
-        FOL = dict(zip(EXPS, ex.map(following, [npz] * 3, EXPS, [len(FP[e]["bar"][0]) for e in EXPS])))
-    pd.DataFrame(sum((per_chunk(FP, FOL, e) for e in EXPS), [])).to_csv("results/following_car.csv", index=False)
+    if npz.endswith(".pkl"):
+        FOL = pickle.load(open(npz, "rb"))
+    else:
+        with ProcessPoolExecutor(2) as ex:
+            FOL = dict(zip(EXPS, ex.map(following, [npz] * 3, EXPS, [len(FP[e]["bar"][0]) for e in EXPS])))
+    pd.DataFrame(sum((per_chunk(FP, FOL, e) for e in EXPS), [])).to_csv(pl.RESULTS + "following_car.csv", index=False)
     with ProcessPoolExecutor(4) as ex:
         D = pd.DataFrame(ex.map(job, [(FP, FOL, e, m, k) for k in (1, 3) for m in pl.MODS + ["fused"] for e in fm.EXPS]))
-    D.to_csv("results/fastzip_sessions.csv", index=False)
+    D.to_csv(pl.RESULTS + "fastzip_sessions.csv", index=False)
     print(D.round(4).T.to_string())
