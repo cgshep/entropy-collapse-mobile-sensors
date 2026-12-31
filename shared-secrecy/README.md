@@ -23,6 +23,7 @@ available. `FP.pkl` below is the fingerprint file that `build_fingerprints.py` w
 | `fuzzy_min_entropy.py` | Success of the best single guess within the error tolerance, and commitments lengthened for low min-entropy (`python fuzzy_min_entropy.py FP.pkl`) |
 | `guess_seeds.py` | How far the best guess depends on its training sample, over 20 seeds (`python guess_seeds.py FP.pkl`) |
 | `sessions.py` | One submitted string against whole FastZIP sessions: fixed guess, replay, following car and cabin phone (`python sessions.py NPZ_DIR FP.pkl`) |
+| `reimplementation_checks.py` | Effect of three choices in which our re-implementation differs from the FastZIP authors' evaluation code, which was read but not run (`python reimplementation_checks.py NPZ_DIR FP.pkl`) |
 | `theory.py` | Numerical forms of the bounds: replay floor, key cap, time to key |
 | `spectral.py`, `budget.py` | Multitaper conditional information rates (bits/s) and car budgets |
 | `second_order_check.py` | Where second-order rates understate shared information, and the noise-only bound |

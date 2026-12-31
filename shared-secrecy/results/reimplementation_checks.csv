@@ -1,0 +1,73 @@
+exp,mod,check,variant,value,lo,hi
+exp-5_adv,acc_v,genuine,not aligned,0.7112714825507588,0.3706896551724138,0.9465648854961832
+exp-5_adv,acc_v,genuine,aligned,0.8835501102939641,0.7008547008547008,0.9880774962742176
+exp-5_adv,acc_h,genuine,not aligned,0.8609686159165104,0.572961373390558,1.0
+exp-5_adv,acc_h,genuine,aligned,0.8786067457475972,0.6062231759656652,1.0
+exp-5_adv,gyr,genuine,not aligned,0.8804699607273838,0.7274436090225563,0.9449715370018975
+exp-5_adv,gyr,genuine,aligned,0.8994012965394624,0.7443609022556391,0.9576107899807321
+exp-5_adv,bar,genuine,not aligned,0.8471976452632001,0.7870370370370371,0.903114186851211
+exp-5_adv,bar,genuine,aligned,0.867296222154109,0.8232558139534883,0.9065743944636678
+exp-3_adv,acc_v,genuine,not aligned,0.6086217639642204,0.291005291005291,0.8626309662398137
+exp-3_adv,acc_v,genuine,aligned,0.8211020172625277,0.6798941798941799,0.9954819277108434
+exp-3_adv,acc_h,genuine,not aligned,0.9080858128160221,0.7981818181818182,0.985
+exp-3_adv,acc_h,genuine,aligned,0.943643502437911,0.850909090909091,0.9875
+exp-3_adv,gyr,genuine,not aligned,0.9065206226148161,0.8593974175035868,0.9458689458689459
+exp-3_adv,gyr,genuine,aligned,0.9285176797993131,0.8902654867256637,0.9573712255772646
+exp-3_adv,bar,genuine,not aligned,0.78881464718853,0.6983805668016194,0.8697183098591549
+exp-3_adv,bar,genuine,aligned,0.8184164781372388,0.7753036437246964,0.875
+exp-5_adv,fused,"following car, per chunk",starts with the chunk,0.14173228346456693,,
+exp-5_adv,fused,session accept_guess,starts with the chunk,0.0,,
+exp-5_adv,fused,session close_guess,starts with the chunk,0.14375,,
+exp-5_adv,fused,session accept_follow,starts with the chunk,0.0565625,,
+exp-5_adv,fused,session close_follow,starts with the chunk,0.88625,,
+exp-5_adv,fused,session accept_cabin,starts with the chunk,0.845703125,,
+exp-5_adv,acc_v,"similar context, this sensor",starts with the chunk,0.5141269106067624,,
+exp-5_adv,acc_v,"similar context, all sensors",starts with the chunk,0.003427512737378416,,
+exp-5_adv,acc_h,"similar context, this sensor",starts with the chunk,0.5296896711440482,,
+exp-5_adv,acc_h,"similar context, all sensors",starts with the chunk,0.0025937934228809634,,
+exp-5_adv,gyr,"similar context, this sensor",starts with the chunk,0.2155627605372858,,
+exp-5_adv,gyr,"similar context, all sensors",starts with the chunk,0.0037980546549328392,,
+exp-5_adv,bar,"similar context, this sensor",starts with the chunk,0.826308476146364,,
+exp-5_adv,bar,"similar context, all sensors",starts with the chunk,0.0019453450671607225,,
+exp-3_adv,fused,"following car, per chunk",starts with the chunk,0.06842105263157894,,
+exp-3_adv,fused,session accept_guess,starts with the chunk,0.0,,
+exp-3_adv,fused,session close_guess,starts with the chunk,0.16734143049932523,,
+exp-3_adv,fused,session accept_follow,starts with the chunk,0.025910931174089068,,
+exp-3_adv,fused,session close_follow,starts with the chunk,0.7257759784075574,,
+exp-3_adv,fused,session accept_cabin,starts with the chunk,0.8417678812415654,,
+exp-3_adv,acc_v,"similar context, this sensor",starts with the chunk,0.5270559210526315,,
+exp-3_adv,acc_v,"similar context, all sensors",starts with the chunk,0.003207236842105263,,
+exp-3_adv,acc_h,"similar context, this sensor",starts with the chunk,0.4611019736842105,,
+exp-3_adv,acc_h,"similar context, all sensors",starts with the chunk,0.004029605263157895,,
+exp-3_adv,gyr,"similar context, this sensor",starts with the chunk,0.16159539473684212,,
+exp-3_adv,gyr,"similar context, all sensors",starts with the chunk,0.003207236842105263,,
+exp-3_adv,bar,"similar context, this sensor",starts with the chunk,0.7577302631578947,,
+exp-3_adv,bar,"similar context, all sensors",starts with the chunk,0.0006578947368421052,,
+exp-5_adv,fused,"following car, per chunk",ends with the chunk,0.14703595724003884,,
+exp-5_adv,fused,session accept_guess,ends with the chunk,0.0,,
+exp-5_adv,fused,session close_guess,ends with the chunk,0.12887438825448613,,
+exp-5_adv,fused,session accept_follow,ends with the chunk,0.057096247960848286,,
+exp-5_adv,fused,session close_follow,ends with the chunk,0.9063621533442088,,
+exp-5_adv,fused,session accept_cabin,ends with the chunk,0.8462479608482871,,
+exp-5_adv,acc_v,"similar context, this sensor",ends with the chunk,0.5112730806608358,,
+exp-5_adv,acc_v,"similar context, all sensors",ends with the chunk,0.003595724003887269,,
+exp-5_adv,acc_h,"similar context, this sensor",ends with the chunk,0.5328474246841594,,
+exp-5_adv,acc_h,"similar context, all sensors",ends with the chunk,0.0022351797862001943,,
+exp-5_adv,gyr,"similar context, this sensor",ends with the chunk,0.21992225461613216,,
+exp-5_adv,gyr,"similar context, all sensors",ends with the chunk,0.003401360544217687,,
+exp-5_adv,bar,"similar context, this sensor",ends with the chunk,0.8163265306122449,,
+exp-5_adv,bar,"similar context, all sensors",ends with the chunk,0.0010689990281827016,,
+exp-3_adv,fused,"following car, per chunk",ends with the chunk,0.0707744972186564,,
+exp-3_adv,fused,session accept_guess,ends with the chunk,0.0,,
+exp-3_adv,fused,session close_guess,ends with the chunk,0.20277777777777778,,
+exp-3_adv,fused,session accept_follow,ends with the chunk,0.03194444444444444,,
+exp-3_adv,fused,session close_follow,ends with the chunk,0.7172222222222222,,
+exp-3_adv,fused,session accept_cabin,ends with the chunk,0.8201388888888889,,
+exp-3_adv,acc_v,"similar context, this sensor",ends with the chunk,0.5219512195121951,,
+exp-3_adv,acc_v,"similar context, all sensors",ends with the chunk,0.0037655113393239197,,
+exp-3_adv,acc_h,"similar context, this sensor",ends with the chunk,0.4586221651690201,,
+exp-3_adv,acc_h,"similar context, all sensors",ends with the chunk,0.0030808729139922978,,
+exp-3_adv,gyr,"similar context, this sensor",ends with the chunk,0.15806589644843816,,
+exp-3_adv,gyr,"similar context, all sensors",ends with the chunk,0.0023106546854942235,,
+exp-3_adv,bar,"similar context, this sensor",ends with the chunk,0.7583226358579376,,
+exp-3_adv,bar,"similar context, all sensors",ends with the chunk,0.00034231921266581085,,
