@@ -82,11 +82,12 @@ def pair_design(FA, FB):
     return np.hstack([FA, FB, np.abs(FA - FB)])
 
 
-def crossval_verifier(FA, FB, FR, rng, folds=10, nneg=20, tar=0.95):
+def crossval_verifier(FA, FB, FR, rng, folds=10, nneg=20, tar=0.95, per_tap=False):
     """Gradient-boosted pair classifier, cross-validated over taps.
     Returns the acceptance rate, at the threshold that accepts a share `tar` of genuine
     taps, of (i) a random recorded context, (ii) the best single recorded context chosen
-    on training taps, (iii) the remote device of the same relay; plus the genuine rate."""
+    on training taps, (iii) the remote device of the same relay; plus the genuine rate. With per_tap, the same
+    quantities for every tap instead of their means."""
     n = len(FA)
     f = rng.permutation(n) % folds
     S, B, Rm, Ms = np.zeros(n), np.zeros((n, nneg)), np.zeros(n), np.zeros(n)
@@ -109,4 +110,5 @@ def crossval_verifier(FA, FB, FR, rng, folds=10, nneg=20, tar=0.95):
         thr = np.quantile(g(FA[tr], FB[tr]), 1 - tar)
         Ms[te] = g(FA[te], np.repeat(FB[c[(s >= thr).mean(1).argmax()]][None], len(te), 0))
     t = np.quantile(S, 1 - tar)
-    return dict(tar=(S >= t).mean(), far=(B >= t).mean(), master=(Ms >= t).mean(), remote=(Rm >= t).mean())
+    r = dict(tar=S >= t, far=(B >= t).mean(1), master=Ms >= t, remote=Rm >= t)
+    return r if per_tap else {k: v.mean() for k, v in r.items()}

@@ -1,0 +1,38 @@
+\begin{table*}[t]
+\centering
+\caption{Information shared by co-located devices. Cars: mean over 60\,s windows, given as the range over six recordings (three experiments, two cars each); each adversary column reports what \emph{remains} given that adversary. NFC: bits per 500\,ms tap for the best of three feature sets, $\pm$ one standard error, with the lowest false-accept rate (FAR) that \eqref{eq:far} permits for a check that accepts 95\% of genuine taps, and its 95\% interval. Offices: median over hourly windows in working hours (Monday to Friday, 08:00--19:00); the last column pools nights and the weekend.}
+\label{tab:shared}
+\footnotesize
+\begin{tabular}{@{}llrrrr@{}}
+\toprule
+\multicolumn{6}{@{}l}{\textbf{Cars} (bits/s)} \\
+Signal & & No adversary & Following car (5 phones) & Third cabin phone & Cross-sensor app \\ \midrule
+Acceleration, 3 axes & & 94.5--145.8 & 94.2--141.5 & 50.1--67.3 & 82.9--121.5 \\
+Vertical acceleration & & 17.3--28.9 & 17.5--26.9 & 14.3--18.5 & 16.8--26.0 \\
+Rotation rate, 3 axes & & 48.6--107.5 & 48.2--102.8 & 22.4--39.9 & 31.8--69.0 \\
+Yaw rate & & 17.6--30.3 & 17.0--29.6 & 4.2--7.9 & 11.0--20.8 \\
+Barometric altitude$^\ast$ & & 0.99--1.45 & -- & 0.37--0.43 & -- \\
+\midrule
+\multicolumn{6}{@{}l}{\textbf{NFC taps} (bits per tap)} \\
+Sensor & $n$ & Terminal--card & Terminal--remote & Lowest FAR at 95\% TAR & 95\% interval \\ \midrule
+Magnetometer & 372 & 1.24 $\pm$ 0.08 & 0.05 & 0.34 & 0.30--0.38 \\
+Light & 375 & 0.88 $\pm$ 0.18 & 0.05 & 0.44 & 0.34--0.59 \\
+Linear acceleration & 380 & 0.65 $\pm$ 0.10 & 0.06 & 0.52 & 0.45--0.61 \\
+Rotation vector & 361 & 0.53 $\pm$ 0.10 & 0.05 & 0.58 & 0.49--0.68 \\
+Accelerometer & 385 & 0.38 $\pm$ 0.08 & 0.04 & 0.65 & 0.57--0.75 \\
+Gyroscope & 380 & 0.33 $\pm$ 0.08 & 0.06 & 0.68 & 0.60--0.77 \\
+Gravity & 411 & 0.09 $\pm$ 0.05 & 0.06 & 0.84 & 0.77--0.95 \\
+All seven (14 features) & 164 & 1.63 $\pm$ 0.26 & 0.16 & 0.25 & 0.17--0.37 \\
+All seven (35 features) & 164 & 3.46 $\pm$ 0.57 & -- & 0.07 & 0.03--0.17 \\
+\midrule
+\multicolumn{6}{@{}l}{\textbf{Offices} (bits/s, working hours)} \\
+Sensor & & Same room & Given adjacent room & Interquartile range & Off-hours median \\ \midrule
+Light & & 0.2225 & 0.2110 & 0.1305--0.4508 & 0.0016 \\
+Pressure & & 0.0069 & 0.0053 & 0.0013--0.0231 & 0.0021 \\
+Humidity & & 0.0018 & 0.0017 & $-$0.0010--0.0050 & $-$0.0002 \\
+Temperature & & 0.0000 & $-$0.0004 & $-$0.0077--0.0074 & $-$0.0004 \\
+Time-shifted pairs (null) & & 0.0001 & & & \\
+\bottomrule
+\end{tabular}
+\\[2pt]{\scriptsize $^\ast$Two phones per car, 300\,s windows, experiments 3 and 5 only.}
+\end{table*}

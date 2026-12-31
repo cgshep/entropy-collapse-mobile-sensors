@@ -1,0 +1,19 @@
+\appendices
+\section{Bounds Used in the Paper}
+\label{app:bounds}
+Consider any interactive protocol in which $A$ holds $X$ and $B$ holds $Y$, with private and independent coins, and in which honest runs succeed with probability of at least $1-\epsilon$. Suppose that $E$ draws $\hat Y$ from $P_{Y|Z}$ and runs $B$'s code on it. $A$'s decision is a function of $X$, $\hat Y$ and the coins. The honest and attacked distributions of $(X,\hat Y,Z)$ are $P_{XYZ}$ and $P_{XZ}P_{Y|Z}$, whose relative entropy is $\I(X;Y\mid Z)$. By the data-processing inequality, the attack succeeds with probability $p$, where either $p\ge1-\epsilon$ or $d(1-\epsilon\Vert p)\le\I(X;Y\mid Z)$. This is Maurer's argument~\cite[Thms.~3 and~4]{maurer00}, with $A$'s recording as the key. \Cref{eq:far} is the case without $Z$. The bound holds on average over $\hat Y$, and so at least one fixed recording also meets it.
+
+For a passive $E$ who sees the transcript, $T$, and $k$-bit keys that disagree with probability of at most $\epsilon$, Maurer's bound on key agreement~\cite[Thm.~1]{maurer93} and Fano's inequality give $H(K_A\mid T,Z)\le\I(X;Y\mid Z)+h(\epsilon)+\epsilon k$, where $h$ is the binary entropy function. Guessing keys in order of probability takes $G$ guesses with $\E[\log_2G]\le H(K_A\mid T,Z)$~\cite{massey94,arikan96}. Features computed separately from $X$ and $Y$ share no more than $X$ and $Y$ do, and so limits on the recordings carry over to any fingerprint.
+
+\section{Estimator}
+\label{app:estimator}
+For several axes, or given $Z$, we estimate
+\begin{equation}
+ \I_G(X;Y\mid Z)=\tfrac12\log_2\frac{\det\Sigma_{Y|Z}}{\det\Sigma_{Y|XZ}} ,
+ \label{eq:ig}
+\end{equation}
+where $\Sigma_{Y|Z}$ is the covariance of the error that remains when $Y$ is predicted linearly from $Z$. For stationary signals, its rate is an integral over frequency of a log-ratio of cross-spectral determinants, which reduces to~\eqref{eq:rate}. Each 60\,s window is divided into segments of 256 samples (2.56\,s at 100\,Hz), each weighted by three Slepian tapers, which gives $K=69$ complex degrees of freedom per frequency. Office readings are placed on a 10\,Hz grid and use segments of 2{,}048 samples. Log-determinants are corrected for the bias of a complex Wishart matrix with $K$ degrees of freedom, and the zero-frequency bin is dropped. Gyroscope signals are differenced beforehand, which reduces leakage from turns and leaves the rate unchanged. \Cref{tab:validation} gives the validation results.
+
+\input{tab_validation.tex}
+
+If the signals are not Gaussian, \eqref{eq:ig} can err in either direction. With bursts in 3\% of samples and a signal-to-noise ratio of 0.1, two devices share 0.025\,bits per sample, whereas \eqref{eq:ig} gives 0.006. Suppose instead only that $X=S+N_A$ and $Y=S+N_B$, with Gaussian noise that is independent between devices and of $(S,Z)$. A Gaussian has the largest entropy for a given covariance~\cite{cover06}, and so $\I(X;Y\mid Z)\le\I(S;Y\mid Z)\le\frac12\log_2(\det\Sigma_{Y|Z}/\det\Sigma_{N_B})$, and likewise for $A$. For a single signal where one device is the noisier at every frequency, the smaller of the two exceeds \eqref{eq:ig} by at most $\int\log_2(1+|C(f)|)\,df$. By concavity, a second-order rate of $R$ over a bandwidth of $W$\,Hz corresponds to a true rate of at most $R+W\log_2\bigl(1+\sqrt{1-2^{-R/W}}\bigr)$, i.e.\ 45--62\,bits/s for vertical acceleration and 0.23\,bits/s for office pressure.

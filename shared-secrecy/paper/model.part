@@ -1,0 +1,51 @@
+% ----------------------------------------------------------------------------
+\section{Experimental Method}
+\label{sec:method}
+
+\subsection{Scenario and attackers}
+\label{sec:model}
+Two devices, $A$ and $B$, share no key and have never communicated. During a session, $A$ records a context, $X$, and $B$ records a context, $Y$, from which they derive a key or a decision. An adversary, $E$, knows the scheme and holds side information, $Z$, i.e.\ whatever it has recorded or bought. In our running example, $A$ and $B$ are phones in the same moving car and $Z$ is a recording made in a car that follows them. For a proximity check, $A$ is the payment terminal and $B$ is the card. We consider schemes in which context alone distinguishes $B$ from any other device, i.e.\ there is no PIN, certificate, pre-shared key or comparison by the user. An adversary who tampers with the sensors or software of $A$ or $B$ is out of scope.
+
+We test five attackers. A \emph{replay} attacker submits a recording made in another place or on another trip. A \emph{master} attacker submits the one recording or fingerprint that matched most sessions in its training data. The \emph{following car} records the same road at the same time, and the \emph{remote device} of a relay records a different place at the same time. An \emph{offline guesser} observes a fuzzy commitment and tests candidates on its own hardware. We also measure, but do not attack with, two observers inside the car: a \emph{cabin phone}, and a \emph{cross-sensor app} that may read only the gyroscope when a scheme uses the accelerometer, or vice versa.
+
+\subsection{Datasets}
+\label{sec:datasets}
+\Cref{tab:datasets} lists the three public datasets. They cover three settings for which context-based schemes have been proposed, and each includes recordings of at least one observer who is nearby but not co-located.
+
+\input{tab_datasets.tex}
+
+\runin{Cars} We use experiments 3, 4 and 5 of the FastZIP recordings, which contain about 3.3, 0.8 and 1.8\,h of convoy driving respectively. The constant clock offset of each phone is removed by cross-correlating yaw rate, which uses nothing that a verifier would lack. The following car contributes one phone, or all five, and is given an oracle time shift every 20\,s that is estimated from both cars' signals. For the cross-sensor app, the phone read by the app belongs to the pair in four of the ten pairs.
+
+\runin{NFC taps} The relay dataset from our earlier work contains recordings by a terminal phone, a co-located card phone and a remote phone for each transaction. Trailing zero padding is removed. Each trace is summarised by its mean, its log standard deviation and three contrasts between quarter means.
+
+\runin{Offices} The PerilZIS tags recorded for a week, from which we use the 158\,h, from a Tuesday morning to midnight on the following Monday, during which all 24 tags were active. Working hours (Monday to Friday, 08:00--19:00) are reported separately from nights and the weekend. The dataset does not document the time zone of the tags; we infer from daylight and light switching that they log local time. As a control, we shift the second tag of each pair by seven hours.
+
+\subsection{Measuring shared information}
+\label{sec:measure}
+The \emph{shared information} of two recordings is their mutual information given what the adversary holds, $\I(X;Y\mid Z)$. It is the number of bits by which knowing $B$'s recording improves a prediction of $A$'s, for someone who already has $Z$. It is zero if $E$ senses everything that the two devices have in common, and it is unaffected by noise that only one device records. We write $\I(X;Y)$ for an adversary who knows how such recordings are distributed but has none from the session.
+
+\runin{Cars and offices} For continuous signals, we estimate the rate of shared information from how well one recording predicts the other at each frequency. For a single signal and no adversary, it is
+\begin{equation}
+ -\int\log_2\bigl(1-|C(f)|^2\bigr)\,df \quad\text{bits/s},
+ \label{eq:rate}
+\end{equation}
+where $C$ is the coherence of the two recordings, i.e.\ their correlation at frequency $f$. Appendix~\ref{app:estimator} gives the form for several axes and an adversary. Car recordings are analysed in 60\,s windows and office recordings in hourly windows, using multitaper spectral estimates~\cite{thomson82} that are corrected for bias. On synthetic pairs with signal-to-noise ratios of 0.1--10, the mean estimate lies within 3.7\% of the exact rate in all 15 cases (\cref{tab:validation}).
+
+These are second-order estimates. They are exact for Gaussian signals, but can understate a context that arrives in rare bursts, e.g.\ a closing door, when both recordings are noisy. If only the noise is assumed to be Gaussian, the true rate could be 2.1--2.6 times the estimate for vertical acceleration in a car, and about 30 times for pressure in an office (Appendix~\ref{app:estimator}).
+
+\runin{NFC taps} For each sensor, we apply a bias-corrected Gaussian copula and the nearest-neighbour estimator of Kraskov et al.~\cite{kraskov04} ($k=5$) to three sets of features (the mean; the mean and standard deviation; and all five), and report the largest value. This favours the scheme. The combination of all seven sensors uses the copula alone. Standard errors come from a jackknife over 20 blocks of taps. On shuffled pairs, the 95th percentile of the copula estimate is at most 0.033\,bits for single sensors, and 0.14 and 0.27\,bits for the combinations of 14 and 35 features.
+
+\runin{Fingerprints} The entropy of a fingerprint, $H$, is estimated by the number of bits that an autoregressive model, trained on the other experiment, needs to encode it. The information that it shares with another fingerprint, $I$, is the number of bits saved when the model is also given that fingerprint. The code length is an upper bound on $H$ in expectation; $I$ is a difference of two code lengths, and is therefore an estimate and not a bound.
+
+\subsection{Interpreting shared information}
+\label{sec:limits}
+Shared information limits every check that relies on context alone. Suppose that a check accepts co-located pairs at a true-accept rate, TAR, and recordings made elsewhere at a false-accept rate, FAR. Maurer's bound for message authentication~\cite{maurer00}, with $A$'s recording in place of a secret key, gives
+\begin{equation}
+ d(\mathrm{TAR}\,\Vert\,\mathrm{FAR})\ \le\ \I(X;Y),
+ \label{eq:far}
+\end{equation}
+where $d(a\Vert b)=a\log_2\frac{a}{b}+(1-a)\log_2\frac{1-a}{1-b}$. If two devices share 3\,bits, for example, a check that accepts 95\% of genuine sessions must accept at least 9\% of replays, irrespective of its features, its training or the cryptography around it. The attack behind the bound is a replay, and so requires no flaw in the scheme.
+
+Where the key is itself derived from context, $\I(X;Y\mid Z)$ also limits the number of bits in the key that are secret from $E$, and the expected logarithm of the number of guesses needed to find it. This second limit does not apply where the key comes from Diffie--Hellman or a PAKE, for which only~\eqref{eq:far} remains. Appendix~\ref{app:bounds} states both results with their sources.
+
+A finite dataset constrains what can be claimed in the other direction. From $N$ recordings and without a model, no method can certify more than about $\log_2 N$ bits of min-entropy, e.g.\ 17\,bits from $10^5$ fingerprints~\cite{edman16,mcallester20}. Any larger figure, here or elsewhere, depends on its model.

@@ -1,0 +1,17 @@
+\begin{table*}[t]
+\centering
+\caption{The three public datasets and how each is used.}
+\label{tab:datasets}
+\footnotesize\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}llll@{}}
+\toprule
+ & Cars (FastZIP~\cite{fastzip}) & NFC taps (relay study~\cite{gurulian17}) & Offices (PerilZIS~\cite{perils}) \\ \midrule
+Devices & Five phones in each of two cars & Terminal, card, remote phone & 24 tags, eight in each of three rooms \\
+Sensors used & Accelerometer, gyroscope, barometer & Seven Android sensors & Light, humidity, temperature, pressure \\
+Amount used & 5.9\,h of driving, three experiments & 361--411 taps per sensor; 164 with all seven & 158\,h \\
+Unit of analysis & 60\,s windows; 10 and 20\,s chunks & One 500\,ms tap & One hour in one room (471 per sensor) \\
+Nearby observer & Following car; cabin phone; app & Remote phone of the relay & Tag in the adjacent room \\
+Licence & ODC-BY & GPL-3.0 & ODC-BY \\
+\bottomrule
+\end{tabular}
+\end{table*}

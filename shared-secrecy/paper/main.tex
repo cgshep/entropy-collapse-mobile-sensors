@@ -1,6 +1,6 @@
 \documentclass[10pt,journal,compsoc]{IEEEtran}
 \usepackage[T1]{fontenc}
-\usepackage{amsmath,amssymb,amsthm}
+\usepackage{amsmath,amssymb}
 \usepackage{graphicx}
 \usepackage{booktabs}
 \usepackage{xcolor}
@@ -8,11 +8,6 @@
 \usepackage[hidelinks]{hyperref}
 \usepackage[capitalise,nameinlink]{cleveref}
 
-\newtheorem{theorem}{Theorem}
-\theoremstyle{definition}
-\newtheorem{definition}{Definition}
-
-\newcommand{\B}[1]{\beta(#1)}
 \newcommand{\I}{I}
 \newcommand{\E}{\mathbb{E}}
 \newcommand{\runin}[1]{\par\addvspace{3pt plus 1pt}\noindent\textbf{#1.}\enspace\ignorespaces}
@@ -22,23 +17,23 @@
 \crefmultiformat{section}{\S#2#1#3}{ and~\S#2#1#3}{, \S#2#1#3}{ and~\S#2#1#3}
 \crefformat{subsection}{\S#2#1#3}
 \Crefformat{subsection}{\S#2#1#3}
-\crefname{theorem}{Theorem}{Theorems}
-\crefname{definition}{Definition}{Definitions}
+\crefformat{equation}{(#2#1#3)}
+\Crefformat{equation}{Equation~(#2#1#3)}
 
 \begin{document}
 
-\title{Shared Secrecy in Sensor-Based Security:\\Protocol-Independent Limits, Measurements and Attacks}
+\title{Shared Information in Context-Based Security:\\Measurements and Attacks}
 
 \author{Carlton~Shepherd%
 \IEEEcompsocitemizethanks{\IEEEcompsocthanksitem C. Shepherd is with the Department of Computer Science, Durham University, UK.}}
 
 \IEEEtitleabstractindextext{%
 \begin{abstract}
-Zero-interaction pairing and proximity detection allow two devices to trust one another because their sensors recorded the same surroundings, e.g.\ the vibration of a car or the magnetic field around a payment terminal. However, such schemes are evaluated one at a time, against attacks that their designers anticipate, and their keys are judged by the entropy of one device's fingerprint. In this paper, we show that any scheme that relies on context alone is limited by the information that the two recordings share beyond what the adversary observes, and that this shared-secrecy budget can be estimated from data. It determines how often impersonation must succeed and, where the key is derived from context, the length of that key and the cost of guessing it. Two phones in a moving car share an estimated 170--290\,bits in 10\,s of vertical acceleration, but the 24-bit fingerprints that FastZIP, a recent pairing scheme, derives from them share only about 4\,bits. Had FastZIP protected its fingerprints with the fuzzy commitments of earlier schemes, an attacker who had recorded only other cars would open them after a median of $2^{21}$--$2^{69}$ guesses. For NFC taps, we estimate that any verifier on the features of one sensor that accepts 95\% of genuine taps must also accept at least 34--84\% of replays, depending on the sensor. Consequently, context-based keys should be sized by what two devices share, for which the entropy of either fingerprint is no substitute.
+Zero-interaction pairing and proximity detection allow two devices to trust one another because their sensors recorded the same surroundings, e.g.\ the vibration of a car or the magnetic field around a payment terminal. However, such schemes are often judged by the entropy of one device's fingerprint, which does not measure what the two devices have in common. In this paper, we use public recordings from cars, offices and NFC taps to estimate the information that two co-located devices share, determine how much of it survives in the fingerprints of a recent scheme, FastZIP, and mount five attacks. Two phones in a moving car share an estimated 170--290\,bits in 10\,s of vertical acceleration, but the 24-bit fingerprints derived from them share only about 4. We then attack fuzzy commitments built over FastZIP's fingerprints, a construction that FastZIP itself avoids. An attacker who has recorded only other cars opens them at a median cost that is 41--175\,bits below their entropy, but within 31\,bits of what the devices share. For NFC taps, classifiers that accept 95\% of genuine taps also accept 58--94\% of replayed ones, and we estimate that no classifier on one sensor's features could accept fewer than a third. Consequently, context-based schemes should be assessed by what two devices share, for which the entropy of either fingerprint is no substitute.
 \end{abstract}
 
 \begin{IEEEkeywords}
-Zero-interaction security, context-based authentication, secret-key agreement, mutual information, relay attacks, fuzzy commitment.
+Zero-interaction security, context-based authentication, mobile sensors, relay attacks, fuzzy commitment, mutual information.
 \end{IEEEkeywords}}
 
 \maketitle
@@ -47,10 +42,10 @@ Zero-interaction security, context-based authentication, secret-key agreement, m
 
 \input{intro.part}
 \input{background.part}
-\input{theory.part}
-\input{measure.part}
+\input{model.part}
 \input{results.part}
 \input{discussion.part}
+\input{appendix.part}
 
 \bibliographystyle{IEEEtran}
 \bibliography{refs}

@@ -1,8 +1,7 @@
-# Shared-secrecy limits and attacks (paper code)
+# Shared information in context-based security (paper code)
 
-Code, derived results and LaTeX source for the paper *Shared Secrecy in Sensor-Based
-Security: Protocol-Independent Limits, Measurements and Attacks* (IEEE TDSC format,
-`paper/main.tex`).
+Code, derived results and LaTeX source for the paper *Shared Information in Context-Based
+Security: Measurements and Attacks* (IEEE TDSC format, `paper/main.tex`).
 
 Raw data are not included. The scripts read three public datasets:
 
@@ -18,6 +17,8 @@ Raw data are not included. The scripts read three public datasets:
 | `theory.py` | Numerical forms of the bounds: replay floor, key cap, time to key |
 | `spectral.py`, `budget.py` | Multitaper conditional information rates (bits/s) and car budgets |
 | `second_order_check.py` | Where second-order rates understate shared information, and the noise-only bound |
+| `nfc_uncertainty.py` | NFC classifiers over 20 random splits, with intervals over taps, and jackknife errors of the shared information |
+| `commitment_cost.py` | Guessing cost of each commitment beside its fingerprint entropy and shared information |
 | `relay_budget.py`, `run_nfc.py` | NFC tap budgets, floors and cross-validated classifiers |
 | `perilzis.py`, `run_office.py` | Office budgets: hourly budgets per room over the full week (`python run_office.py DATA_DIR` writes `results/office_rates.csv`, `results/office_summary.csv` and `results/office_tests.csv`) |
 | `fastzip_data.py`, `pipeline.py` | Loading, alignment and our FastZIP fingerprint re-implementation |
