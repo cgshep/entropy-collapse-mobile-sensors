@@ -1,0 +1,59 @@
+% ----------------------------------------------------------------------------
+\section{What Designers Should Do}
+\label{sec:discussion}
+
+The theory and the measurements give concrete rules.
+
+\paragraph*{Size schemes by the shared budget against a named adversary} The quantity to report is $\I(X;Y\mid Z)$ for the adversary the scheme must resist, estimated with a method validated on signals of known information. Per-bit entropy of one device's fingerprint can be close to its length while the shared budget is a few bits (\cref{tab:fastzip}). A scheme that claims $k$-bit keys from less than $k$ bits of budget is broken by \cref{thm:key}, whatever its code.
+
+\paragraph*{Report error rates against the floor} Every evaluation should place its operating point in the plane of \cref{fig:roc}. A point far from the boundary means the features or the decision rule waste budget, and a point near it means the sensors are the limit. Only the second justifies giving up on a setting.
+
+\paragraph*{Score by likelihood ratio, not by similarity} A Hamming or correlation threshold accepts common patterns as readily as rare ones, which is what master contexts exploit. A likelihood-ratio score bounds every fixed claim by $2^{-\gamma}$ (\cref{thm:llr}), but only under its model. Test the model's assumptions on recordings, as we did for phase independence, which held for road vibration and failed for yaw rate (\cref{sec:verifier}). Against an adversary who senses part of the context, set the threshold above what her recording reveals; for the following car this meant 150--260 bits per minute of vertical acceleration.
+
+\paragraph*{Prefer key exchange to fuzzy commitment} With Diffie--Hellman or a fuzzy PAKE~\cite{fpake}, an observer cannot test key candidates offline, so only the impersonation floor remains. A fuzzy commitment adds an offline attack whose cost is capped by the budget, and its error tolerance can cap security on its own: 29\% tolerance on 216 bits leaves 31 bits even for uniform fingerprints.
+
+\paragraph*{Choose sensors by what the adversary cannot sense} In cars, cabin motion is shared with anyone in the cabin, and the gyroscope and accelerometer leak to each other. A design that must resist a passenger's phone or a malicious app needs signals that are local to the two devices, not signals of the vehicle.
+
+\paragraph*{Do not ask short interactions to carry security alone} A 500\,ms tap has a budget of a few bits, so ambient sensing can at best add a modest factor to another mechanism, such as distance bounding. It cannot replace one.
+
+\paragraph*{Know what a dataset can certify} $N$ recordings certify at most about $\log_2 N$ bits of min-entropy (\cref{prop:cert}). Claims above that rest on modelling assumptions, which should be stated and tested.
+
+\subsection{A capture that would settle the NFC question}
+The NFC budget is the least certain of our numbers, because the public dataset has a few hundred transactions and records summary-friendly traces. The decisive experiment is cheap. Two phones are tapped back to back a few thousand times across many places and grips, with every sensor at its highest rate. A third phone 1--2\,m away records the same sessions as a nearby adversary, and a development board clamped to a table records the sensor noise floor. With $N$ in the thousands, \cref{prop:cert} allows budgets of 10--12 bits to be supported, and the noise floor fixes the model of \cref{prop:cap}.
+
+% ----------------------------------------------------------------------------
+\section{Related Work}
+\label{sec:related}
+
+\paragraph*{Context-based security} Zero-interaction pairing derives keys from shared audio, motion or radio context~\cite{schurmann13,miettinen14,mayrhofer09,fastzip}, and zero-interaction authentication uses context for unlocking~\cite{truong14,shrestha19}. Ambient sensing has been proposed and evaluated against NFC relay attacks~\cite{halevi12,shepherd17,gurulian17}. Surveys and comparative studies~\cite{fomichev18,conti20,perils} catalogue these schemes and the attacks on them, including similar-context and video-based mimicry~\cite{bruesch20}. Miettinen et al.\ revisited the assumptions behind context-based authentication in the IoT~\cite{miettinen18}. Our earlier work measured the collapse of fingerprint entropy across sensors~\cite{shepherd25}. All of these evaluate particular schemes or particular features. We bound every protocol on the same sensors, and we show that single-device entropy, which our earlier work and FastZIP both measured, is the wrong quantity for security.
+
+\paragraph*{Information-theoretic key agreement} Secret-key agreement from correlated sources was founded by Maurer~\cite{maurer93} and Ahlswede and Csisz\'ar~\cite{ahlswede93}, with intrinsic information and its refinements as upper bounds~\cite{maurerwolf99,renner03}, active adversaries~\cite{maurer97,maurerwolf03}, and one-shot converses~\cite{tyagi15}. Authentication bounds go back to Simmons~\cite{simmons84} and Maurer's hypothesis-testing view~\cite{maurer00}. Our theorems are one-shot forms of these classical results, specialised to the case where the ``keys'' are physical recordings and the adversary's information is physical too. The contribution is to state them for all context-only protocols at once, to add the master-context and likelihood-ratio results, and above all to measure the quantities on real deployments.
+
+\paragraph*{Biometrics and fuzzy extractors} Fuzzy commitments and fuzzy extractors~\cite{fuzzycommit,dodis08} and their PAKE variants~\cite{fpake} handle noisy secrets, and the entropy loss of biometric templates under these constructions is well studied. Master fingerprints for partial-print matchers~\cite{masterprint} are the biometric analogue of our master contexts. Guessing work and its relation to entropy follow Massey and Arikan~\cite{massey94,arikan96}, and we estimate it with an exact rank computation in the spirit of password-strength estimators~\cite{dellamico15}.
+
+\paragraph*{Measuring information} Multitaper spectral estimation~\cite{thomson82}, nearest-neighbour~\cite{kraskov04} and copula estimators are standard. McAllester and Stratos showed that distribution-free lower bounds on mutual information are limited to $O(\log N)$~\cite{mcallester20}, and our \cref{prop:cert} is the min-entropy counterpart.
+
+% ----------------------------------------------------------------------------
+\section{Limitations}
+\label{sec:limitations}
+
+\paragraph*{Models behind the budgets} The car budgets are second-order. \Cref{prop:cap} makes them caps when the noise separating devices is additive, independent and Gaussian, and our synthetic tests show the estimator is accurate when the model holds. Common-mode effects that are not physical context, such as shared electrical interference, would inflate a budget, which makes our caps looser and our gap findings stronger. The NFC budgets are feature-level and the office budgets assume local stationarity, which light switching breaks.
+
+\paragraph*{The adversaries} The following car and cabin phone come from one convoy dataset with two pairs of car models. We gave the following car an oracle alignment, which uses a few parameters per 20\,s estimated from both cars. Other vehicles, roads and seating positions will give other numbers. Our attacks are not optimal, so they show how far deployed choices are from the limit but do not measure the limit itself.
+
+\paragraph*{The FastZIP pipeline} We re-implemented the fingerprint pipeline from its description and attacked our implementation with FastZIP's published constants and commitment sizes, not the authors' code or a full pairing protocol. Small differences in pre-processing change bit error rates, so our absolute rates may differ from those of the authors' implementation.
+
+\paragraph*{The verifier} The phase-only verifier's guarantee rests on Alice's coefficient phases being uniform and independent. That holds closely enough for road vibration but not for yaw rate, whose transients tie phases together (\cref{sec:verifier}). We tested it on one dataset and two signals, and we did not build a verifier that conditions on a named adversary.
+
+\paragraph*{Protocols} \Cref{thm:llr} assumes that the claimed context is fixed before the adversary can learn Alice's. We sketched a commitment-based way to ensure this and did not prove a full protocol secure.
+
+\section{Ethics and Disclosure}
+All data are public, collected by their original authors, and contain sensor readings only. Our attacks target published research pipelines rather than deployed products. We will share these results with the FastZIP authors before publication.
+
+% ----------------------------------------------------------------------------
+\section{Conclusion}
+Context-based security has been evaluated one scheme and one attack at a time. One number, the shared-secrecy budget, limits every scheme on the same sensors, and it can be measured. It shows that NFC taps and slow office sensors cannot carry security on their own, and that in cars the deployed pipeline keeps a few bits of a budget of hundreds per second while discarding mostly the part an outsider cannot see. Designers should report the budget for their adversary, place their error rates against the floor, and score by likelihood ratio. The distance between a scheme and its floor is the room left for better engineering, and the floor itself is the room left for any scheme.
+
+\appendices
+\section{Estimator Validation}
+\input{tab_validation.tex}

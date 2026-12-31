@@ -1,0 +1,115 @@
+% ----------------------------------------------------------------------------
+\section{Model}
+\label{sec:model}
+
+\subsection{Parties, protocols and context}
+Alice and Bob are devices that have never met. During one session Alice records a context $X$ and Bob records $Y$, where each is everything the device senses in the session: all sensors, all samples. The adversary Eve holds $Z$, which is whatever she sensed, bought, or recorded. The triple has a joint law $P_{XYZ}$. We write $Z=\varnothing$ for a \emph{blind} Eve who knows only the law.
+
+A \emph{context-only protocol} $\pi=(\pi_A,\pi_B)$ is any pair of interactive randomized algorithms. Alice runs $\pi_A(X,R_A)$ and Bob runs $\pi_B(Y,R_B)$ over a public channel that Eve controls, where $R_A$ and $R_B$ are private coins independent of each other and of $(X,Y,Z)$. Each side outputs accept or reject and, on accept, a key. The number of rounds, the features, the error correction and the cryptography are unrestricted. In particular $\pi$ may use Diffie--Hellman, commitments or a password-authenticated key exchange (PAKE). The one restriction is in the name: context is the only thing that distinguishes Bob from anyone else. There is no PIN, no certificate, no prior key and no user comparison. Zero-interaction pairing, zero-interaction authentication and ambient-sensing proximity checks all have this form.
+
+The protocol is $(1-\epsilon)$-\emph{complete} if, when Alice and Bob run it honestly, Alice accepts and their keys agree with probability at least $1-\epsilon$. A protocol that outputs only a decision, such as a co-presence check, is the special case with an empty key.
+
+\subsection{Goals of the adversary}
+We consider three goals. An \emph{impersonator} who is not co-located wants Alice to accept a session whose key Eve knows. A \emph{key thief} watches an honest run and wants the key. An \emph{offline guesser} watches an honest run of a scheme without public-key cryptography and tests candidate keys on her own machine. \Cref{sec:limits} bounds all three with one quantity.
+
+\begin{definition}[Shared-secrecy budget]
+The budget of a context pair against Eve is $\B{Z}=\I(X;Y\mid Z)$ in bits. The blind budget is $\B{\varnothing}=\I(X;Y)$.
+\end{definition}
+
+\noindent We use $h(\epsilon)$ for the binary entropy function and
+$d(a\Vert b)=a\log\frac{a}{b}+(1-a)\log\frac{1-a}{1-b}$ for binary relative entropy. Logarithms are base 2.
+
+% ----------------------------------------------------------------------------
+\section{One Budget, Three Limits}
+\label{sec:limits}
+
+\subsection{Impersonation}
+The attack behind the first limit needs no knowledge of the protocol's weaknesses. Eve draws a context that Bob \emph{could} have recorded given what she knows, and then runs Bob's own code on it.
+
+\begin{theorem}[Context resampling]
+\label{thm:resample}
+Let $\pi$ be any $(1-\epsilon)$-complete context-only protocol. An Eve who holds $Z$, draws $\hat Y\sim P_{Y|Z}(\cdot\mid Z)$ and runs $\pi_B(\hat Y,\hat R_B)$ with Alice is accepted with a key she knows with probability $p$, where either $p\ge 1-\epsilon$ or
+\begin{equation}
+ d(1-\epsilon\,\Vert\, p)\;\le\; \I(X;Y\mid Z).
+ \label{eq:resample}
+\end{equation}
+Consequently $p\ \ge\ 2^{-\left(\I(X;Y|Z)+h(\epsilon)\right)/(1-\epsilon)}$.
+\end{theorem}
+\begin{proof}
+Let $\mathcal E$ be the event that Alice accepts and both keys agree. Whether $\mathcal E$ occurs is a function of $(X,Y',R_A,R_B')$, where $Y'$ and $R_B'$ are the inputs on Bob's side. In an honest run $(X,Y',Z)\sim P_{XYZ}$, and in the attack $(X,Y',Z)\sim P_{XZ}P_{Y|Z}$. The coins have the same law in both. Data processing for relative entropy gives
+\begin{align*}
+ d\big(\Pr\nolimits_{\text{honest}}[\mathcal E]\,\Vert\,\Pr\nolimits_{\text{attack}}[\mathcal E]\big)
+ &\le D\big(P_{XYZ}\,\Vert\,P_{XZ}P_{Y|Z}\big)\\
+ &=\I(X;Y\mid Z).
+\end{align*}
+The first argument is at least $1-\epsilon$ and $d(a\Vert p)$ increases in $a$ for $a\ge p$, which gives \eqref{eq:resample}. For the closed form, use $d(a\Vert p)\ge a\log\frac1p-h(a)$.
+\end{proof}
+
+The proof never looks inside $\pi$. Diffie--Hellman, a PAKE or a hardware root of trust for the sensor readings changes how Eve must behave after she is accepted but not the bound, because Eve runs the honest code. This is the context analogue of Simmons' impersonation bound for authentication codes~\cite{simmons84} and of Maurer's hypothesis-testing treatment of authentication~\cite{maurer00}. The difference is that the ``key'' here is a pair of noisy, correlated observations whose law is set by physics.
+
+Three consequences matter in practice.
+
+\begin{corollary}[Replay is a universal attack]
+\label{cor:replay}
+A context recorded elsewhere by any device of Bob's type is an exact sample from $P_Y$. So replaying a random recording achieves the bound for $Z=\varnothing$. Conversely, if a verifier accepts co-located pairs at rate $\mathrm{TAR}$ and randomly re-paired recordings at rate $\mathrm{FAR}$, then $d(\mathrm{TAR}\Vert\mathrm{FAR})\le \I(X;Y)$.
+\end{corollary}
+
+\begin{corollary}[Every scheme has a master context]
+\label{cor:master}
+Some fixed $\hat y$ is accepted with probability at least $2^{-(\I(X;Y)+h(\epsilon))/(1-\epsilon)}$ over Alice's context.
+\end{corollary}
+\begin{proof}
+The average of $\Pr[\text{accept}\mid \hat Y=\hat y]$ over $\hat y\sim P_Y$ is at least the bound in \cref{thm:resample}, so some $\hat y$ meets it.
+\end{proof}
+
+\Cref{cor:master} explains the ``master'' inputs found against fingerprint matchers~\cite{masterprint}: they are not only an artefact of partial matching. The bound fixes a floor for the best one, and \cref{sec:attacks} shows that deployed similarity tests sit far above that floor.
+
+The third consequence is a forbidden region. In the plane of false against true accept rates, the pairs with $d(\mathrm{TAR}\Vert\mathrm{FAR})>\I(X;Y)$ cannot be reached by any verifier, learned or designed, on that context.
+
+\subsection{Key length and offline guessing}
+The second and third limits apply when the key itself must come from context.
+
+\begin{theorem}[Secrecy cap]
+\label{thm:key}
+Let $\pi$ be a context-only protocol run in the presence of a passive Eve, with public transcript $T$, $k$-bit keys $K_A,K_B$ and $\Pr[K_A\ne K_B]\le\epsilon$. Then
+\begin{equation}
+ H(K_A\mid T,Z)\ \le\ \I(X;Y\mid Z)+h(\epsilon)+\epsilon k .
+ \label{eq:keycap}
+\end{equation}
+Hence (i) if $H(K_A\mid T,Z)\ge k-\delta$ then
+$k\le \left(\I(X;Y|Z)+h(\epsilon)+\delta\right)/(1-\epsilon)$, and (ii) the number $G$ of candidates that an Eve who ranks keys by $P_{K_A|T,Z}$ examines before reaching $K_A$ satisfies $\E[\log G]\le \I(X;Y\mid Z)+h(\epsilon)+\epsilon k$.
+\end{theorem}
+\begin{proof}
+Write $A=(X,R_A)$ and $B=(Y,R_B)$. Each message is a function of the sender's variable and the messages before it, and conditioning on such a message cannot raise $\I(A;B\mid Z,\cdot)$~\cite{maurer93,ahlswede93}. So $\I(K_A;K_B\mid T,Z)\le\I(A;B\mid T,Z)\le\I(A;B\mid Z)=\I(X;Y\mid Z)$. Fano's inequality gives $H(K_A\mid K_B)\le h(\epsilon)+\epsilon k$. Adding the two gives \eqref{eq:keycap}. Part (i) rearranges it. For part (ii), fix $T=t$ and $Z=z$. The $g$-th most likely key has probability at most $1/g$, so $\log G\le-\log P(K_A\mid t,z)$. Take expectations.
+\end{proof}
+
+Part (i) is the classical converse for secret-key agreement~\cite{maurer93,ahlswede93} in a one-shot form. We include it because schemes in this area are sized by counting fingerprint bits, or by the entropy of one device's fingerprint. Neither is the quantity that matters. A fingerprint can pass every entropy test and still share almost nothing with the device next to it. \Cref{sec:attacks} shows a deployed example.
+
+Part (ii) bites for schemes whose transcript lets Eve test a candidate, such as a fuzzy commitment~\cite{fuzzycommit}. With Diffie--Hellman or a PAKE the key is protected by computation and only \cref{thm:resample} applies.
+
+\subsection{The limit can be met}
+A floor is useful only if one can approach it. Let the \emph{information density} be $\imath(x;y)=\log\frac{P_{X|Y}(x|y)}{P_X(x)}$, whose mean is $\I(X;Y)$, and consider the verifier that accepts $\hat y$ when $\imath(X;\hat y)\ge\gamma$.
+
+\begin{theorem}[Likelihood-ratio verification]
+\label{thm:llr}
+For every strategy, randomized or not, by which an Eve holding $Z$ chooses $\hat y$ without access to $X$,
+\begin{equation}
+ \Pr[\imath(X;\hat y)\ge\gamma]\ \le\ \min_{\tau}\left\{\Pr[\imath(X;Z)>\tau]+2^{-(\gamma-\tau)}\right\}.
+ \label{eq:llr}
+\end{equation}
+In particular a blind Eve succeeds with probability at most $2^{-\gamma}$ for \emph{every} choice of $\hat y$.
+\end{theorem}
+\begin{proof}
+Fix $z$ and Eve's coins, which fixes $\hat y$. If $\imath(x;z)\le\tau$ then $P_X(x)\ge2^{-\tau}P_{X|Z}(x|z)$, so acceptance implies $P_{X|Y}(x|\hat y)\ge2^{\gamma-\tau}P_{X|Z}(x|z)$. Under $P_{X|Z=z}$ the ratio $P_{X|Y}(X|\hat y)/P_{X|Z}(X|z)$ has mean at most 1, and Markov's inequality bounds this event by $2^{-(\gamma-\tau)}$. Average over $z$ and the coins. For $Z=\varnothing$ take $\tau=0$.
+\end{proof}
+
+The honest score has mean $\I(X;Y)$, so for long ergodic recordings $\gamma$ can approach $\I(X;Y)$ while co-located devices still pass. The exponent in \cref{thm:llr} then matches \cref{thm:resample} against a blind Eve. When $Z$ is a degraded view of Bob's context ($X-Y-Z$ is a Markov chain), $\I(X;Y)-\I(X;Z)=\I(X;Y\mid Z)$ and the two match against that Eve as well. The theorem also says which verifiers have no master contexts: those that score by likelihood ratio. A similarity threshold treats a common pattern and a rare one alike, and a master context is a common pattern.
+
+To use the verifier in a protocol, $\hat y$ must be fixed before Eve can learn $X$ or relay the real $Y$. One way is an unauthenticated Diffie--Hellman exchange in which each side commits to its context together with the exchange transcript. Commitments for a recording window are accepted only until a deadline, and openings are sent only after it, as in delayed key disclosure~\cite{tesla}. Co-located devices can keep clocks close enough for this. We treat the commitments as ideal and do not claim a full protocol proof.
+
+\subsection{Budgets only shrink}
+\label{sec:dpi}
+Every step from sensor to decision is a function of the device's own data. By the data-processing inequality~\cite{cover06}, for features $f$ and $g$,
+$\I(f(X);g(Y))\le\I(X;Y)$. A budget lost in a filter, a quantiser or a threshold is not recovered by later cryptography. This lets us draw a \emph{budget waterfall}: what physics offers, what survives the fingerprint, and what the accept rule uses.
+
+For Eve, the inequality points the other way. If $\bar Z$ is a processed or misaligned version of $Z$, then the true key rate against $Z$ is no larger than the key rate against $\bar Z$, which is at most $\I(X;Y\mid\bar Z)$. So caps that we compute with an imperfect model of Eve are still valid caps.

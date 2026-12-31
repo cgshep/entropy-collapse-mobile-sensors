@@ -1,0 +1,38 @@
+\begin{table*}[t]
+\centering
+\caption{Shared-secrecy budgets. Cars: mean over 60\,s windows, range over six cars (three experiments, two cars each); each Eve column gives the budget that \emph{remains} given that adversary. NFC: bits per 500\,ms tap from trace features (best of three feature sets), with the floor of \cref{thm:resample} on the false-accept rate of any verifier on those features that accepts 95\% of genuine taps. Offices: median over hourly windows between 08:00 and 19:00.}
+\label{tab:budgets}
+\footnotesize
+\begin{tabular}{@{}llrrrr@{}}
+\toprule
+\multicolumn{6}{@{}l}{\textbf{Cars} (bits/s)} \\
+Signal & & No Eve & Following car (5 phones) & Third cabin phone & Cross-sensor app \\ \midrule
+Acceleration, 3 axes & & 94.5--145.8 & 94.2--141.5 & 50.1--67.3 & 82.9--121.5 \\
+Vertical acceleration & & 17.3--28.9 & 17.5--26.9 & 14.3--18.5 & 16.8--26.0 \\
+Rotation rate, 3 axes & & 48.6--107.5 & 48.2--102.8 & 22.4--39.9 & 31.8--69.0 \\
+Yaw rate & & 17.6--30.3 & 17.0--29.6 & 4.2--7.9 & 11.0--20.8 \\
+Barometric altitude$^\ast$ & & 0.99--1.45 & -- & 0.37--0.43 & -- \\
+\midrule
+\multicolumn{6}{@{}l}{\textbf{NFC taps} (bits per tap)} \\
+Sensor & $n$ & Terminal--card & Terminal--remote & Floor on FAR at 95\% TAR & \\ \midrule
+Magnetometer & 372 & 1.24 & 0.05 & 0.34 & \\
+Light & 375 & 0.88 & 0.05 & 0.44 & \\
+Linear acceleration & 380 & 0.65 & 0.06 & 0.52 & \\
+Rotation vector & 361 & 0.53 & 0.05 & 0.58 & \\
+Accelerometer & 385 & 0.38 & 0.04 & 0.65 & \\
+Gyroscope & 380 & 0.33 & 0.06 & 0.68 & \\
+Gravity & 411 & 0.09 & 0.06 & 0.84 & \\
+All seven (14 features) & 164 & 1.63 & 0.16 & 0.25 & \\
+All seven (35 features) & 164 & 3.46 & -- & 0.07 & \\
+\midrule
+\multicolumn{6}{@{}l}{\textbf{Offices} (bits/s, daytime)} \\
+Sensor & & Same room & Given adjacent room & Interquartile range & Night median \\ \midrule
+Light & & 0.2263 & 0.2212 & 0.1379--0.3360 & 0.0015 \\
+Pressure & & 0.0049 & 0.0052 & 0.0005--0.0118 & 0.0005 \\
+Humidity & & 0.0023 & 0.0021 & $-$0.0004--0.0053 & $-$0.0021 \\
+Temperature & & 0.0009 & 0.0003 & $-$0.0074--0.0089 & $-$0.0042 \\
+Shuffled pairs (null) & & $-$0.0003 & & & \\
+\bottomrule
+\end{tabular}
+\\[2pt]{\scriptsize $^\ast$Two phones per car, 300\,s windows, experiments 3 and 5 only.}
+\end{table*}

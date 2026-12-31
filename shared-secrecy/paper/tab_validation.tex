@@ -1,0 +1,26 @@
+\begin{table}[h]
+\centering
+\caption{Estimator validation on $X=S+N_A$, $Y=S+N_B$ with an AR(2) shared signal $S$. Rates in bits/s; estimates are the mean $\pm$ standard deviation over twenty 60\,s windows. The null pairs windows of $X$ and $Y$ taken 10 windows apart.}
+\label{tab:validation}
+\footnotesize
+\begin{tabular}{@{}rlrrrr@{}}
+\toprule
+SNR & Innovations & True & Estimate & Error & Null \\ \midrule
+0.1 & gauss & 1.57 & 1.61 $\pm$ 0.27 & +2.5\% & +0.03 \\
+0.1 & laplace & 1.57 & 1.53 $\pm$ 0.27 & -2.6\% & +0.02 \\
+0.1 & binary & 1.57 & 1.63 $\pm$ 0.32 & +3.7\% & +0.05 \\
+0.3 & gauss & 5.83 & 5.68 $\pm$ 0.54 & -2.6\% & -0.03 \\
+0.3 & laplace & 5.83 & 5.88 $\pm$ 0.52 & +1.0\% & +0.07 \\
+0.3 & binary & 5.83 & 5.76 $\pm$ 0.52 & -1.2\% & -0.05 \\
+1 & gauss & 16.49 & 16.48 $\pm$ 0.57 & -0.1\% & +0.02 \\
+1 & laplace & 16.49 & 16.37 $\pm$ 0.80 & -0.7\% & -0.04 \\
+1 & binary & 16.49 & 16.52 $\pm$ 0.54 & +0.2\% & +0.05 \\
+3 & gauss & 32.54 & 32.25 $\pm$ 0.94 & -0.9\% & +0.04 \\
+3 & laplace & 32.54 & 32.68 $\pm$ 0.80 & +0.4\% & -0.02 \\
+3 & binary & 32.54 & 32.41 $\pm$ 0.90 & -0.4\% & -0.00 \\
+10 & gauss & 57.31 & 57.04 $\pm$ 0.94 & -0.5\% & +0.05 \\
+10 & laplace & 57.31 & 56.92 $\pm$ 1.18 & -0.7\% & +0.03 \\
+10 & binary & 57.31 & 57.16 $\pm$ 0.86 & -0.3\% & +0.04 \\
+\bottomrule
+\end{tabular}
+\end{table}

@@ -1,0 +1,53 @@
+% ----------------------------------------------------------------------------
+\section{Measuring a Budget}
+\label{sec:measure}
+
+The theorems turn a security question into a measurement. This section asks what data can establish about a budget, gives the estimator we use, and shows that it is accurate where the answer is known.
+
+\subsection{What a dataset can certify}
+A designer would like a lower confidence bound: ``with 99\% confidence the fingerprint has at least $k$ bits of min-entropy'' or ``the devices share at least $k$ bits''. No dataset can support a large $k$ without a model.
+
+\begin{proposition}[Certification limit]
+\label{prop:cert}
+Let $L$ be any function of $N\ge2$ independent samples of a discrete random variable such that, for every distribution $P$, $\Pr_P[L\le H_\infty(P)]\ge1-\delta$. Then $\Pr_P[L>\log N]\le4\delta$ for every $P$.
+\end{proposition}
+\begin{proof}
+Fix $P$ and a point $x_0$, and let $Q=(1-\frac1N)P+\frac1N\mathbb 1_{x_0}$. Then $Q(x_0)\ge\frac1N$, so $H_\infty(Q)\le\log N$, and validity under $Q$ gives $\Pr_Q[L>\log N]\le\delta$. Draw each sample from $Q$ by first choosing the $P$ component with probability $1-\frac1N$. With probability $(1-\frac1N)^N\ge\frac14$ every sample comes from $P$, and then the samples are distributed exactly as under $P$. So $\frac14\Pr_P[L>\log N]\le\Pr_Q[L>\log N]\le\delta$.
+\end{proof}
+
+McAllester and Stratos prove the analogue for mutual information: a distribution-free high-confidence lower bound cannot exceed about $2\ln N$ nats~\cite{mcallester20}. So a corpus of $10^5$ fingerprints certifies at most 17 bits of min-entropy per fingerprint, however the bits are tested. Per-bit estimates such as those of NIST SP~800-90B~\cite{nist90b} reach larger totals only by assuming how the bits depend on each other. This is not a defect of any estimator. It means that a budget is a statement about a model, and that the model should err in the safe direction. For a cap, the safe direction is up.
+
+\subsection{A cap from second-order statistics}
+For signals that vary continuously, such as motion, we use the information that second-order statistics allow. Stack the samples of a window into vectors $X$, $Y$ and $Z$, and let $\Sigma_{Y|Z}$ be the covariance of the error when $Y$ is predicted linearly from $Z$. Define
+\begin{equation}
+ \I_G(X;Y\mid Z)=\tfrac12\log\frac{\det\Sigma_{Y|Z}}{\det\Sigma_{Y|XZ}} .
+ \label{eq:ig}
+\end{equation}
+This is the exact conditional mutual information when the signals are jointly Gaussian. It is symmetric in $X$ and $Y$, and for stationary processes its rate is the integral over frequency of a log-ratio of cross-spectral determinants.
+
+\begin{proposition}[Second-order cap]
+\label{prop:cap}
+Suppose $Y=L_1X+L_2Z+W$ for linear maps $L_1,L_2$ and noise $W$ that is uncorrelated with $(X,Z)$ and independent of them. Then
+$\I(X;Y\mid Z)\le\I_G(X;Y\mid Z)+J(W)$, where $J(W)\ge0$ is the negentropy of $W$, the gap between its entropy and that of a Gaussian with the same covariance. In particular $J(W)=0$ when $W$ is Gaussian.
+\end{proposition}
+\begin{proof}
+$\I(X;Y|Z)=h(Y|Z)-h(Y|X,Z)=h(Y|Z)-h(W)$. Subtracting the linear prediction from $Z$ does not change the conditional entropy, and dropping the conditioning cannot reduce it, so $h(Y|Z)\le h(Y-AZ)\le\frac12\log\det(2\pi e\,\Sigma_{Y|Z})$, where the last step is the Gaussian maximum-entropy bound. Since $W$ is uncorrelated with $(X,Z)$, it is the linear prediction error of $Y$ from $(X,Z)$, so $h(W)=\frac12\log\det(2\pi e\,\Sigma_{Y|XZ})-J(W)$.
+\end{proof}
+
+The proposition takes one device's recording as the reference and treats the other as a filtered copy plus independent noise. If that noise is Gaussian, the second-order budget is a true cap, whatever the distribution of the shared physical signal. MEMS inertial noise is usually modelled as Gaussian, while the shared signal (bumps, turns, footsteps) is not, which is the favourable case. We return to the assumptions in \cref{sec:limitations}.
+
+\subsection{Estimator}
+We estimate the rate of \eqref{eq:ig} with multitaper cross-spectral matrices~\cite{thomson82}. Each window of $W=60$\,s is cut into segments of $L=256$ samples (2.56\,s at 100\,Hz). Each segment is tapered with three Slepian tapers ($NW=2$), giving $K=69$ complex degrees of freedom per frequency. At every frequency we form the log-determinants in \eqref{eq:ig}, subtract the expected bias of a complex Wishart log-determinant with $K$ degrees of freedom, and integrate over frequency. We drop the zero-frequency bin and difference gyroscope signals first, which suppresses leakage from the large power of turns and does not change the information rate.
+
+\paragraph*{Validation}
+We generated pairs $X=S+N_A$, $Y=S+N_B$ in which $S$ is an AR(2) process driven by Gaussian, Laplace or binary innovations, and $N_A,N_B$ are independent white Gaussian noise. The true rate follows from the known spectra. Over signal-to-noise ratios from 0.1 to 10, true rates range from 1.6 to 57.3 bits/s. The mean estimate over twenty 60\,s windows is within 3.7\% of the truth in every case, with a standard deviation of 0.27--1.2 bits/s per window. Pairs taken from different windows give $0.0\pm0.2$ bits/s. \Cref{tab:validation} in the appendix lists the results.
+
+\subsection{Datasets and adversaries}
+\label{sec:datasets}
+All three datasets are public and licensed for reuse (ODC-BY).
+
+\paragraph*{NFC taps} The relay dataset of Gurulian et al.~\cite{gurulian17} contains 500\,ms recordings from a terminal phone, a co-located card phone and a remote phone for each transaction, for seven Android sensors. After removing zero padding there are 361--411 transactions per sensor and 164 with all seven. Each trace is summarised by its mean, log standard deviation and three contrasts of quarter means. We estimate the information between terminal and card features with a bias-corrected Gaussian copula estimator and with the Kraskov--St\"ogbauer--Grassberger estimator~\cite{kraskov04} ($k=5$), and use the larger. Shuffled pairs give a null whose 95th percentile is at most 0.033 bits.
+
+\paragraph*{Cars} The FastZIP dataset~\cite{fastzip} has five phones in each of two cars that drove in convoy, in three experiments with different cars and roads (about 3.3, 0.8 and 1.8\,h of convoy driving in experiments 3, 4 and 5). We remove each phone's constant clock offset from yaw-rate cross-correlation, using no information that a verifier would lack. We consider three adversaries. A \emph{following car} holds one phone, or all five phones, of the other car, and we give it an oracle time shift every 20\,s, estimated with both cars' signals. A \emph{cabin phone} is a third phone in the same car. A \emph{cross-sensor app} reads only the other inertial sensor (the gyroscope when the budget is for acceleration, and vice versa) of one phone in the car; in four of the ten pairs that phone is one of the pair.
+
+\paragraph*{Offices} The PerilZIS office data~\cite{perils} has 24 sensor tags, eight per room, with light, humidity, temperature and pressure sensors. We put about 44\,h from each tag on a common 10\,Hz grid and estimate hourly budgets with $L=2048$. Light switching creates step events that break stationarity, so we report medians over windows and treat the switching hours separately.

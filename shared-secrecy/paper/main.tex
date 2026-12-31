@@ -1,0 +1,59 @@
+\documentclass[10pt,journal,compsoc]{IEEEtran}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{xcolor}
+\usepackage{url}
+\usepackage[hidelinks]{hyperref}
+\usepackage[capitalise,nameinlink]{cleveref}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{corollary}{Corollary}
+\newtheorem{proposition}{Proposition}
+\theoremstyle{definition}
+\newtheorem{definition}{Definition}
+
+\newcommand{\B}[1]{B(#1)}
+\newcommand{\I}{I}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\todo}[1]{\textcolor{red}{[#1]}}
+\crefname{section}{Section}{Sections}
+\crefname{theorem}{Theorem}{Theorems}
+\crefname{corollary}{Corollary}{Corollaries}
+\crefname{proposition}{Proposition}{Propositions}
+
+\begin{document}
+
+\title{What Can Two Sensors Share?\\Protocol-Independent Limits on Context-Based Security, and Attacks That Meet Them}
+
+\author{Carlton~Shepherd%
+\IEEEcompsocitemizethanks{\IEEEcompsocthanksitem C. Shepherd is with the Department of Computer Science, Durham University, UK.}}
+
+\IEEEtitleabstractindextext{%
+\begin{abstract}
+Zero-interaction pairing, zero-interaction authentication and ambient-sensing proximity checks let devices trust each other because they sensed the same surroundings. Such schemes are judged by attacks their designers chose and by entropy tests on one device's fingerprint. Both measure the wrong thing. We prove that the conditional mutual information $\I(X;Y|Z)$ between the devices' recordings, given what the adversary senses, limits every context-only protocol, including those built on Diffie--Hellman or password-authenticated key exchange. It sets a floor on how often a resampled context is accepted, and caps key length and an offline guesser's work. A likelihood-ratio verifier meets the floor, with no master contexts, if its model is right. We measure this budget in three public datasets. Phones in a moving car share 95--146 bits/s across three accelerometer axes; a following car removes at most 7\%, a third cabin phone about half. FastZIP's vertical-acceleration fingerprint passes entropy tests at 23.5 of 24 bits per chunk, yet shares 3.5--4.0 bits with the phone beside it. Training only on other cars, we open FastZIP-style fuzzy commitments after a median of $2^{21}$ to $2^{69}$ guesses, against a 128-bit target. For 500\,ms NFC taps, any verifier on the recorded features must accept a random replay at least 7--84\% of the time, depending on the sensors, to accept 95\% of genuine taps, and one recorded trace defeats trained checks 86--98\% of the time. A phase-only verifier harvests 10--13 times more than FastZIP's fingerprints from road vibration within its guarantee, but turns break its assumption.
+\end{abstract}
+
+\begin{IEEEkeywords}
+Zero-interaction security, context-based authentication, secret-key agreement, mutual information, relay attacks, fuzzy commitment.
+\end{IEEEkeywords}}
+
+\maketitle
+\IEEEdisplaynontitleabstractindextext
+\IEEEpeerreviewmaketitle
+
+\input{intro.part}
+\input{theory.part}
+\input{measure.part}
+\input{results.part}
+\input{discussion.part}
+
+\bibliographystyle{IEEEtran}
+\bibliography{refs}
+
+\begin{IEEEbiographynophoto}{Carlton Shepherd}
+is with the Department of Computer Science at Durham University, UK, where he works on security and systems design.
+\end{IEEEbiographynophoto}
+
+\end{document}
