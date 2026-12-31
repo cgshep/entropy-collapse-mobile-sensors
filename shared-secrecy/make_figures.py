@@ -1,4 +1,4 @@
-"""Draw the paper's three figures (waterfall, offline guessing, NFC floor) from results/*.csv
+"""Draw the paper's three figures (pipeline budgets, offline guessing, NFC bounds) from results/*.csv
 and the offline-attack pickle.  Usage: python make_figures.py [OFFLINE_PKL]"""
 import pickle
 import sys
@@ -107,7 +107,7 @@ def nfc():
     bx.set_xlim(0, 1.02); bx.set_xlabel("False-accept rate at 95% true-accept rate")
     bx.grid(axis="x", color="0.92", lw=0.5); bx.set_axisbelow(True)
     bx.text(-0.42, 1.02, "b", transform=bx.transAxes, fontweight="bold", fontsize=9)
-    h = [Line2D([], [], color="black", marker="|", lw=0, ms=8, mew=1.4, label="Floor (Thm. 1)"),
+    h = [Line2D([], [], color="black", marker="|", lw=0, ms=8, mew=1.4, label="Lower bound (Thm. 1)"),
          Line2D([], [], color="#0072B2", marker="o", lw=0, ms=4.5, label="Random recorded tap"),
          Line2D([], [], color="#0072B2", marker="o", mfc="white", lw=0, ms=4.5, label="Best recorded tap"),
          Line2D([], [], color="#D55E00", marker="x", lw=0, ms=4.5, mew=1.1, label="Remote relay device")]

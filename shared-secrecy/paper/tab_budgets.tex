@@ -1,6 +1,6 @@
 \begin{table*}[t]
 \centering
-\caption{Shared-secrecy budgets. Cars: mean over 60\,s windows, range over six cars (three experiments, two cars each); each Eve column gives the budget that \emph{remains} given that adversary. NFC: bits per 500\,ms tap from trace features (best of three feature sets), with the floor of \cref{thm:resample} on the false-accept rate of any verifier on those features that accepts 95\% of genuine taps. Offices: median over hourly windows between 08:00 and 19:00.}
+\caption{Shared-secrecy budgets. Cars: mean over 60\,s windows, range over six cars (three experiments, two cars each); each Eve column gives the budget that \emph{remains} given that adversary. NFC: bits per 500\,ms tap from trace features (best of three feature sets), with the lower bound of \cref{thm:resample} on the false-accept rate of any verifier on those features that accepts 95\% of genuine taps. Offices: median over hourly windows between 08:00 and 19:00.}
 \label{tab:budgets}
 \footnotesize
 \begin{tabular}{@{}llrrrr@{}}
@@ -14,7 +14,7 @@ Yaw rate & & 17.6--30.3 & 17.0--29.6 & 4.2--7.9 & 11.0--20.8 \\
 Barometric altitude$^\ast$ & & 0.99--1.45 & -- & 0.37--0.43 & -- \\
 \midrule
 \multicolumn{6}{@{}l}{\textbf{NFC taps} (bits per tap)} \\
-Sensor & $n$ & Terminal--card & Terminal--remote & Floor on FAR at 95\% TAR & \\ \midrule
+Sensor & $n$ & Terminal--card & Terminal--remote & Bound on FAR at 95\% TAR & \\ \midrule
 Magnetometer & 372 & 1.24 & 0.05 & 0.34 & \\
 Light & 375 & 0.88 & 0.05 & 0.44 & \\
 Linear acceleration & 380 & 0.65 & 0.06 & 0.52 & \\

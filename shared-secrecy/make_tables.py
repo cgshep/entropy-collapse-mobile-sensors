@@ -25,7 +25,7 @@ def budgets():
     J = pd.read_csv(R + "nfc_joint.csv")
     O = pd.read_csv(R + "office_summary.csv")
     Bb = pd.read_csv(R + "bar_budget.csv")
-    L = [r"\begin{table*}[t]", r"\centering", r"\caption{Shared-secrecy budgets. Cars: mean over 60\,s windows, range over six cars (three experiments, two cars each); each Eve column gives the budget that \emph{remains} given that adversary. NFC: bits per 500\,ms tap from trace features (best of three feature sets), with the floor of \cref{thm:resample} on the false-accept rate of any verifier on those features that accepts 95\% of genuine taps. Offices: median over hourly windows between 08:00 and 19:00.}",
+    L = [r"\begin{table*}[t]", r"\centering", r"\caption{Shared-secrecy budgets. Cars: mean over 60\,s windows, range over six cars (three experiments, two cars each); each Eve column gives the budget that \emph{remains} given that adversary. NFC: bits per 500\,ms tap from trace features (best of three feature sets), with the lower bound of \cref{thm:resample} on the false-accept rate of any verifier on those features that accepts 95\% of genuine taps. Offices: median over hourly windows between 08:00 and 19:00.}",
          r"\label{tab:budgets}", r"\footnotesize", r"\begin{tabular}{@{}llrrrr@{}}", r"\toprule"]
     L.append(r"\multicolumn{6}{@{}l}{\textbf{Cars} (bits/s)} \\")
     L.append(r"Signal & & No Eve & Following car (5 phones) & Third cabin phone & Cross-sensor app \\ \midrule")
@@ -36,7 +36,7 @@ def budgets():
     L.append(f"Barometric altitude$^\\ast$ & & {rng_(Bb['none'], '{:.2f}')} & -- & {rng_(Bb['cabin'], '{:.2f}')} & -- \\\\")
     L.append(r"\midrule")
     L.append(r"\multicolumn{6}{@{}l}{\textbf{NFC taps} (bits per tap)} \\")
-    L.append(r"Sensor & $n$ & Terminal--card & Terminal--remote & Floor on FAR at 95\% TAR & \\ \midrule")
+    L.append(r"Sensor & $n$ & Terminal--card & Terminal--remote & Bound on FAR at 95\% TAR & \\ \midrule")
     nm = dict(MagneticField="Magnetometer", Light="Light", LinearAcceleration="Linear acceleration", RotationVector="Rotation vector",
               Accelerometer="Accelerometer", Gyroscope="Gyroscope", Gravity="Gravity")
     best = N.loc[N.groupby("sensor").I.idxmax()].sort_values("I", ascending=False)
@@ -107,7 +107,7 @@ def fastzip():
 
 def validation():
     V = pd.read_csv(R + "estimator_validation.csv")
-    L = [r"\begin{table}[h]", r"\centering", r"\caption{Estimator validation on $X=S+N_A$, $Y=S+N_B$ with an AR(2) shared signal $S$. Rates in bits/s; estimates are the mean $\pm$ standard deviation over twenty 60\,s windows. The null pairs windows of $X$ and $Y$ taken 10 windows apart.}",
+    L = [r"\begin{table}[tb]", r"\centering", r"\caption{Estimator validation on $X=S+N_A$, $Y=S+N_B$ with an AR(2) shared signal $S$. Rates in bits/s; estimates are the mean $\pm$ standard deviation over twenty 60\,s windows. The null pairs windows of $X$ and $Y$ taken 10 windows apart.}",
          r"\label{tab:validation}", r"\footnotesize", r"\begin{tabular}{@{}rlrrrr@{}}", r"\toprule", r"SNR & Innovations & True & Estimate & Error & Null \\ \midrule"]
     for _, r in V.iterrows():
         L.append(f"{r.snr:g} & {r.innovations} & {r.true:.2f} & {r.est_mean:.2f} $\\pm$ {r.est_sd:.2f} & {100 * r.rel_err:+.1f}\\% & {r.null_mean:+.2f} \\\\")
