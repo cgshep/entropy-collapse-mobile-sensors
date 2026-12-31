@@ -10,6 +10,7 @@ import numpy as np
 import pandas as pd
 from matplotlib.lines import Line2D
 
+import cross_scheme as cs
 import theory as th
 
 HERE = Path(__file__).resolve().parent
@@ -136,9 +137,81 @@ def nfc():
     fig.savefig(FIG / "nfc.pdf"); plt.close(fig)
 
 
+def guesses():
+    """Uniform bits, min-entropy, the best fixed guess and genuine devices, per scheme."""
+    D = cs.rows()
+    D = D[~D.variant.isin(["Horizontal accel.", "32 bits, repaired", "weekdays, 8 to 18\\,h"])].reset_index(drop=True)
+    lab = {"Car motion": "Car", "Noise level": "Noise", "Light level": "Light"}
+    var = {"Pressure": "pressure", "Yaw rate": "yaw rate", "Vertical accel.": "vertical accel.", "Four signals fused": "four signals", "32-bit version": "32 bits",
+           "128-bit version": "128 bits", "15 intervals": "15 intervals", "70\\% equal, 10\\,s": "70% equal", "60\\% equal, 10\\,s": "60% equal",
+           "5\\,s steps, car": "car", "2\\,min steps, office": "office", "surprisal over $t$": "with safeguard", "surprisal over $t+20$": "with safeguard + 20"}
+    lo = -58
+    fig, ax = plt.subplots(figsize=(7.16, 3.05), layout="constrained")
+    y, ticks, prev = 0.0, [], None
+    for _, r in D.iterrows():
+        k = r.scheme.split("~")[0]
+        y += 0.45 if prev and k != prev else 0
+        for v, mk, c, ms in ((r.log2_uniform, "o", "0.45", 4.4), (-r.h_bits, "D", "#0072B2", 4.0)):
+            if v < lo:
+                ax.plot(lo + 0.9, y, "<", color=c, ms=3.8, mfc="white", mew=0.9, clip_on=False)
+                ax.text(lo + 2.0 + (4.2 if mk == "D" and r.log2_uniform < lo else 0), y, f"$2^{{{v:.0f}}}$", fontsize=7, color=c, va="center")
+            else:
+                ax.plot(v, y, mk, color=c, mfc="white", ms=ms, mew=1.0, zorder=3)
+        if r.accepted:
+            c = np.log2(r.rate)
+            if r.lo > 0:
+                ax.plot(np.log2([r.lo, r.hi]), [y, y], color="#D55E00", lw=1.3, zorder=2)
+            else:                                                                        # interval reaches zero
+                ax.plot([c, np.log2(r.hi)], [y, y], color="#D55E00", lw=1.3, zorder=2)
+                ax.annotate("", (c - 3.0, y), (c, y), arrowprops=dict(arrowstyle="->", color="#D55E00", lw=1.2, shrinkA=0, shrinkB=0))
+            ax.plot(np.log2(r.rate), y, "s", color="#D55E00", ms=4.8, zorder=4)
+        else:
+            u = np.log2(3 / r.sessions)
+            ax.annotate("", (u - 3.0, y), (u, y), arrowprops=dict(arrowstyle="->", color="#D55E00", lw=1.2, shrinkA=0, shrinkB=0))
+            ax.plot(u, y, "|", color="#D55E00", ms=6, mew=1.3, zorder=4)
+        ax.plot(np.log2(r.genuine), y, "|", color="black", ms=8, mew=1.6, zorder=3)
+        ticks.append((y, f"{lab.get(k, k)}, {var[r.variant]}"))
+        prev, y = k, y + 1
+    ax.set_yticks([a for a, _ in ticks], [b for _, b in ticks]); ax.tick_params(axis="y", length=0)
+    ax.set_ylim(y - 0.4, -0.6); ax.set_xlim(lo, 0.6)
+    ax.set_xticks([-50, -40, -30, -20, -10, 0], ["$2^{-50}$", "$2^{-40}$", "$2^{-30}$", "$2^{-20}$", "$2^{-10}$", "1"])
+    ax.set_xlabel("Probability that a session accepts the string")
+    ax.grid(axis="x", color="0.92", lw=0.5); ax.set_axisbelow(True)
+    h = [Line2D([], [], color="0.45", marker="o", mfc="white", ms=4.4, lw=0, mew=1.0, label="Uniformly random bits"),
+         Line2D([], [], color="#0072B2", marker="D", mfc="white", ms=4.0, lw=0, mew=1.0, label="Exact guess, from min-entropy"),
+         Line2D([], [], color="#D55E00", marker="s", ms=4.8, lw=1.3, label="One fixed guess, measured"),
+         Line2D([], [], color="#D55E00", marker="|", ms=6, lw=0, mew=1.3, label="None accepted (below 3/n)"),
+         Line2D([], [], color="black", marker="|", ms=8, lw=0, mew=1.6, label="Genuine device")]
+    fig.legend(handles=h, loc="outside lower center", ncols=5, columnspacing=1.1, handlelength=1.5)
+    fig.savefig(FIG / "guesses.pdf"); plt.close(fig)
+
+
+def tolerance():
+    """Best-guess acceptance against genuine acceptance as the tolerance is loosened."""
+    T = pd.read_csv(R / "tolerance.csv")
+    use = {"Gait, 32 bits": ("#D55E00", "o", 8), "Gait, 128 bits": ("#D55E00", "s", 25), "Sound, 10sec": ("#0072B2", "^", 148), "Sound, 30sec": ("#0072B2", "v", 148),
+           "Noise level, 5sec": ("#009E73", "D", 6)}
+    fig, ax = plt.subplots(figsize=(3.5, 2.5), layout="constrained")
+    for s, (c, m, t) in use.items():
+        g = T[T.scheme == s]
+        g = g[g.guess > 0]
+        ax.plot(100 * g.genuine, 100 * g.guess, "-" if s in ("Gait, 32 bits", "Sound, 10sec", "Noise level, 5sec") else "--", color=c, lw=1.2)
+        p = T[(T.scheme == s) & (T.tolerance == t)].iloc[0]
+        ax.plot(100 * p.genuine, max(100 * p.guess, 0.0105), m, color=c, mfc=c if p.guess else "white", ms=4.8, clip_on=False, zorder=4,
+                label=s.replace("10sec", "10 s").replace("30sec", "30 s").replace("5sec", "5 s"))
+    ax.set_yscale("log"); ax.set_ylim(0.01, 100); ax.set_xlim(0, 101)
+    ax.set_yticks([0.01, 0.1, 1, 10, 100], ["0.01", "0.1", "1", "10", "100"])
+    ax.set_xlabel("Genuine pairs accepted (%)"); ax.set_ylabel("One fixed guess accepted (%)")
+    ax.grid(color="0.93", lw=0.5); ax.set_axisbelow(True)
+    fig.legend(loc="outside lower center", ncols=3, columnspacing=0.9, handlelength=1.4)
+    fig.savefig(FIG / "tolerance.pdf"); plt.close(fig)
+
+
 if __name__ == "__main__":
     FIG.mkdir(parents=True, exist_ok=True)
     pkl = Path(sys.argv[1] if len(sys.argv) > 1 else "/home/user/data/offline.pkl")
+    guesses()
+    tolerance()
     cost()
     sessions()
     nfc()

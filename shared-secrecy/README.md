@@ -1,7 +1,35 @@
 # Guessing sensor context (paper code)
 
-Code, derived results and LaTeX source for the paper *Guessing Sensor Context: Min-Entropy
-and Attacks in Zero-Interaction Security* (IEEE TDSC format, `paper/main.tex`).
+Code, derived results and LaTeX source for the paper *Guessing Sensor Context: One Fixed Guess
+Against Context-Based Security Schemes* (IEEE TDSC format, `paper/main.tex`). The paper submits one
+fixed string to every session of five published schemes: FastZIP (car motion), BANDANA (gait),
+H2H (heartbeats), Schuermann and Sigg (sound) and Miettinen et al. (light and noise levels).
+
+## Gait, heartbeats, sound, light and noise (`schemes/`)
+
+```
+cd schemes
+python fetch.py CTX_DATA_DIR                     # downloads only the parts that are read
+for v in "" madgwick map normalise; do
+  python bandana.py CTX_DATA_DIR/gait CTX_DATA_DIR/gait/fp${v:+_$v}.pkl $v
+done
+EA_NON_IID=/path/to/ea_non_iid python run_schemes.py CTX_DATA_DIR      # results/schemes.csv
+python tolerance.py CTX_DATA_DIR                                       # results/tolerance.csv
+python blocklist.py CTX_DATA_DIR AFP.pkl                               # results/blocklist.csv
+```
+
+| Script | What it computes |
+|---|---|
+| `fetch.py` | Downloads the recordings: RealWorld (gait), MIT-BIH and Fantasia (heartbeats), and the processed car data and office light of *Perils of Zero-Interaction Security* (Zenodo 2537705 and 2537701, ODC-BY) |
+| `bandana.py` | BANDANA fingerprints, 32 and 128 bits, with either gravity filter and with the two repairs of Bruesch et al. |
+| `h2h.py` | H2H's quantisation of heartbeat intervals and its Neyman-Pearson test |
+| `perils.py` | Loads the released sound, noise and light fingerprints, and computes Miettinen's fingerprint from office light |
+| `guess.py` | Search for the best fixed string, replays, cross-validation folds, bootstrap intervals and min-entropy |
+| `run_schemes.py`, `tolerance.py`, `blocklist.py` | The attack on every scheme, its dependence on the error tolerance, and the refusal of common fingerprints |
+
+`cross_scheme.py` joins these results with the FastZIP sessions for the paper's main table and figure.
+
+## FastZIP and NFC
 
 Raw data are not included. The scripts read three public datasets:
 
@@ -43,7 +71,7 @@ the environment variable `RESULTS` names, e.g. `RESULTS=results/reimplementation
 | `fingerprint_attacks.py`, `export_fastzip.py`, `following.py` | Acceptance per chunk, master fingerprints and information per fingerprint (`python export_fastzip.py AFP.pkl`). `following.py` is superseded by `sessions.py`, which aligns the other car's recording before computing its fingerprints |
 | `run_offline.py` | Exact offline-guessing work against fuzzy commitments built over FastZIP's fingerprints (FastZIP itself uses a fuzzy PAKE) (`python run_offline.py AFP.pkl OFFLINE.pkl`) |
 | `verifier.py`, `run_verifier.py`, `verifier_windows.py` | Phase-only likelihood-ratio verifier and its window-level evaluation |
-| `make_tables.py`, `make_figures.py` | The paper's tables and figures from `results/` and `results/reimplementation/` (`python make_tables.py`, `python make_figures.py OFFLINE.pkl`) |
+| `make_tables.py`, `make_figures.py` | The paper's tables and figures from `results/` and `results/reimplementation/` (`python make_tables.py`, `python make_figures.py OFFLINE.pkl`; `/none` in place of the pickle skips `figures/offline.pdf`, which the paper no longer uses) |
 
 `results/` holds every number the paper quotes as CSV. `results/fingerprint_information.csv` and
 `results/fused_masters_1024.csv` predate the switch to the authors' code, come from our

@@ -1,0 +1,18 @@
+\begin{table*}[t]
+\centering
+\caption{The schemes attacked in this paper, how their papers argue that a fingerprint is hard to guess, and the public recordings that we use. For the light and noise scheme, the length and tolerance are the example in its paper. \emph{Code}: who computed the fingerprints, i.e.\ the authors' code (A), a public release (R) or our implementation (O).}
+\label{tab:schemes}
+\footnotesize\setlength{\tabcolsep}{2.6pt}
+\begin{tabular}{@{}lllllc@{}}
+\toprule
+Scheme & Context & Bits; errors forgiven & Argument against guessing & Recordings & Code \\ \midrule
+FastZIP~\cite{fastzip} & Car motion, air pressure & 60--152; 6--29\% & Min-entropy & 5.1\,h, two cars~\cite{fastzip} & A \\
+BANDANA~\cite{bandana,jagger} & Gait & 128 or 32; 25 or 8 & Dieharder; uniform bits & 15 people, seven positions~\cite{realworld} & O \\
+H2H~\cite{h2h} & Heartbeat intervals & 60; likelihood test & NIST tests; uniform bits & 88 electrocardiograms~\cite{mitbih,fantasia} & O \\
+Sch\"urmann and Sigg~\cite{schurmann13} & Ambient sound & 512; 30\% & Dieharder & 3\,h, 12 sensors in two cars~\cite{perils} & R \\
+Miettinen et al.~\cite{miettinen14} & Noise level & 60; 6 & Surprisal by time of day & 3\,h, 12 sensors in two cars~\cite{perils} & R \\
+ & Light level & 60; 6 & Surprisal by time of day & A week, 24 sensors, three offices~\cite{perils} & O \\ \addlinespace[2pt]
+Proximity checks~\cite{halevi12,gurulian17} & NFC tap, seven sensors & Trained classifier & Error rates & 361--411 taps per sensor~\cite{gurulian17} & O \\
+\bottomrule
+\end{tabular}
+\end{table*}

@@ -1,0 +1,17 @@
+\begin{table}[t]
+\centering
+\caption{Refusing fingerprints that any of the $K$ most successful guesses would open. \emph{Ref.}: share of sessions refused. \emph{Next}: share of the remaining sessions that accept the attacker's best other guess. All values are percentages; the list and the guesses come from the training data. For pressure, the search is over whole sessions rather than chunks, hence the small difference from \cref{tab:guess}.}
+\label{tab:refuse}
+\footnotesize\setlength{\tabcolsep}{3.4pt}
+\begin{tabular}{@{}lrrrrrrr@{}}
+\toprule
+ & No list & \multicolumn{2}{c}{$K=1$} & \multicolumn{2}{c}{$K=10$} & \multicolumn{2}{c}{$K=100$} \\ \cmidrule(lr){2-2}\cmidrule(lr){3-4}\cmidrule(lr){5-6}\cmidrule(l){7-8}
+Context & Guess & Ref. & Next & Ref. & Next & Ref. & Next \\ \midrule
+Gait, 32 bits & 10.5 & 10.5 & 10.7 & 56.6 & 5.5 & 90.5 & 1.8 \\
+Gait, 128 bits & 0.26 & 0.26 & 0 & 0.26 & 0 & 0.43 & 0 \\
+Heartbeats & 0.41 & 0.41 & 1.8 & 3.3 & 0.039 & 6.4 & 0.020 \\
+Pressure & 3.8 & 3.8 & 4.5 & 18.5 & 0.97 & 27.2 & 0 \\
+Office light & 93.9 & 93.9 & 0 & 94.2 & 0 & 94.3 & 0 \\
+\bottomrule
+\end{tabular}
+\end{table}

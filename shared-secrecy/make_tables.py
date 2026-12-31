@@ -1,7 +1,10 @@
 """Write the paper's LaTeX tables from results/*.csv (tab_datasets.tex and tab_measures.tex are written by hand)."""
 from pathlib import Path
 
+import numpy as np
 import pandas as pd
+
+import cross_scheme as cs
 
 import theory as th
 
@@ -13,7 +16,7 @@ PUB = dict(acc_v="0.43", acc_h="0.19", gyr="$<$0.05", bar="$<$0.05", fused="0.33
 
 
 def pct(x):
-    return "0" if x == 0 else f"{100 * x:.1f}" if x >= .001 else f"{100 * x:.3f}"
+    return "0" if x == 0 else f"{100 * x:.1f}" if x >= .00995 else f"{100 * x:.2f}" if x >= .001 else f"{100 * x:.3f}"
 
 
 def fastzip():
@@ -27,7 +30,7 @@ def fastzip():
     big = lambda x: f"{x:,}".replace(",", "{,}")
     n = F[F.exp.isin(EXPS)].chunks
     L = [r"\begin{table*}[t]", r"\centering",
-         r"\caption{FastZIP's fingerprints, computed by its authors' code and tested on experiments 5 and 3 after training on the other. Acceptance is per 10\,s chunk (20\,s for pressure), over " + big(n.min()) + "--" + big(n.max()) + r" fingerprints per row. \emph{Genuine}: a co-located phone in the authors' evaluation, which aligns every pair of chunks; \emph{Replay}: a random fingerprint from the other experiment; \emph{1 guess}: the best fixed fingerprint, averaged over 20 random choices of its training sample; \emph{Follow}: the following car with an oracle time shift. Min-entropy is in bits per fingerprint bit from the NIST SP~800-90B suite, as published for FastZIP~\cite{fastzip} and as measured here on both experiments together (\emph{Here}). Fuzzy commitment: string length; its min-entropy at our measured rate; $-\log_2$ of the probability that a uniformly random guess and the best fixed guess open it; and, for our guessing attack, the median $\log_2$ of guesses and the share opened within $2^{60}$. FastZIP itself uses a fuzzy PAKE, to which the last six columns do not apply.}",
+         r"\caption{Per-chunk acceptance of FastZIP's fingerprints and the cost of guessing fuzzy commitments built on them, for experiments 5 and 3 after training on the other. A row covers " + big(n.min()) + "--" + big(n.max()) + r" chunks of 10\,s (20\,s for pressure). \emph{Genuine}: a co-located phone, with every pair of chunks aligned as in the authors' evaluation; \emph{Replay}: a random fingerprint from the other experiment; \emph{1 guess}: the best fixed fingerprint; \emph{Follow}: the following car. Min-entropy is in bits per bit, as published and as measured here. Fuzzy commitment: length; min-entropy at our measured rate; $-\log_2$ of the probability that a uniformly random guess and the best fixed guess open it; median $\log_2$ of guesses; and share opened within $2^{60}$. FastZIP itself uses a fuzzy PAKE, to which the last six columns do not apply.}",
          r"\label{tab:fastzip}", r"\footnotesize\setlength{\tabcolsep}{3.8pt}", r"\begin{tabular}{@{}llrrrrrrrrrrrr@{}}", r"\toprule",
          r" & & \multicolumn{4}{c}{Acceptance (\%)} & \multicolumn{2}{c}{Min-entropy} & \multicolumn{6}{c}{Fuzzy commitment (bits)} \\ \cmidrule(lr){3-6}\cmidrule(lr){7-8}\cmidrule(l){9-14}",
          r"Fingerprint & Exp. & Genuine & Replay & 1 guess & Follow & \cite{fastzip} & Here & Length & Min-ent. & Uniform & 1 guess & Median & $\le2^{60}$ \\ \midrule"]
@@ -49,13 +52,13 @@ def sessions():
     S = pd.read_csv(R + "fastzip_sessions.csv")
     base = dict(acc_v=6, acc_h=5, gyr=4, bar=5, fused=2)
     L = [r"\begin{table*}[t]", r"\centering",
-         r"\caption{One string submitted to a FastZIP session. The string is as long as the FastZIP paper requires (\emph{Req.}), rounded up to whole chunks; the lower half triples it, which is the most that the paper advises for non-uniform bits. \emph{Accepted}: within the error tolerance. \emph{Close}: within twice the tolerance, where the FastZIP paper considers the key open to an offline search. Values are percentages of sessions, except that \emph{Uniform} gives $\log_2$ of the probability for a guess at uniformly random bits. \emph{Guess}: one fixed string chosen on the other experiment (number of sessions in parentheses). \emph{Follow}: the following car. \emph{Cabin}: another phone in the same car, whose chunks are not aligned to those of the session.}",
+         r"\caption{One string submitted to a FastZIP session. The string is as long as the FastZIP paper requires (\emph{Req.}), rounded up to whole chunks. \emph{Accepted}: within the error tolerance. \emph{Close}: within twice the tolerance, where the FastZIP paper considers the key open to an offline search. Values are percentages of sessions, except that \emph{Uniform} gives $\log_2$ of the probability for a guess at uniformly random bits. \emph{Guess}: one fixed string chosen on the other experiment (number of sessions in parentheses). \emph{Follow}: the following car. \emph{Cabin}: another phone in the same car, whose chunks are not aligned to those of the session.}",
          r"\label{tab:sessions}", r"\footnotesize\setlength{\tabcolsep}{4.6pt}", r"\begin{tabular}{@{}llrrrrrrrrrrr@{}}", r"\toprule",
          r" & & \multicolumn{2}{c}{Bits} & & \multicolumn{4}{c}{Accepted (\%)} & \multicolumn{4}{c}{Close (\%)} \\ \cmidrule(lr){3-4}\cmidrule(lr){6-9}\cmidrule(l){10-13}",
          r"Fingerprint & Exp. & Req. & Used & Sessions & Uniform & Guess & Follow & Cabin & Uniform & Guess & Follow & Cabin \\ \midrule"]
     u = lambda x: f"$-{x:.1f}$" if x >= .05 else "0.0"
     g = lambda p, k: f"{pct(p)} ({int(k)})"
-    for mult in (1, 3):
+    for mult in (1,):
         for m in NAMES:
             for e in EXPS:
                 r = S[(S.exp == e) & (S["mod"] == m) & (S.chunks == mult * base[m])].iloc[0]
@@ -64,10 +67,48 @@ def sessions():
                          f"{u(r.close_uniform)} & {g(r.close_guess, r.close_guess_n)} & {pct(r.close_follow)} & {100 * r.close_cabin:.0f} \\\\")
             if m != "fused":
                 L.append(r"\addlinespace[1pt]")
-        if mult == 1:
-            L.append(r"\midrule")
     L += [r"\bottomrule", r"\end{tabular}", r"\end{table*}"]
     open(P + "tab_sessions.tex", "w").write("\n".join(L) + "\n")
+
+
+def one_guess():
+    """The best fixed guess against every scheme."""
+    D = cs.rows()
+    L = [r"\begin{table*}[t]", r"\centering",
+         r"\caption{One fixed string submitted to every session of five published schemes. The string is chosen on other people, on another car or drive, or in another office. \emph{Uniform}: probability that a guess at uniformly random bits is accepted, for the length and tolerance in the row. \emph{Min-entropy}: SP~800-90B estimate per fingerprint bit, and for the whole string. \emph{Best guess}: share of sessions that accept the string, with a 95\% interval over drives, people, or sensors and days. \emph{Replay}: a random session from the same training data. \emph{Genuine}: devices that share the context (gait: head, chest, upper arm and waist; heartbeats: two leads of one recording; car motion: another phone in the cabin, not aligned per chunk). \emph{Repaired}: with the bit mapping of~\cite{bruesch20}. The heartbeat scheme weighs errors by bit position, and so has no single tolerance. Its paper gives a false-positive rate of $2.7\times10^{-9}$ ($2^{-28.5}$).}",
+         r"\label{tab:guess}", r"\footnotesize\setlength{\tabcolsep}{4.2pt}", r"\begin{tabular}{@{}llrrrrrrrrrr@{}}", r"\toprule",
+         r" & & & & Uniform & \multicolumn{2}{c}{Min-entropy (bits)} & & \multicolumn{4}{c}{Accepted (\%)} \\ \cmidrule(lr){6-7}\cmidrule(l){9-12}",
+         r"Context & Variant & Bits & Errors & ($\log_2$) & Per bit & String & Sessions & Best guess & 95\% interval & Replay & Genuine \\ \midrule"]
+    prev = None
+    for _, r in D.iterrows():
+        k = r.scheme.split("~")[0]
+        if prev and k != prev:
+            L.append(r"\addlinespace[2pt]")
+        ci = f"{pct(r.lo)}--{pct(r.hi)}" if r.accepted else "--"
+        n = f"{int(r.sessions):,}".replace(",", "{,}")
+        a = f"{int(r.accepted):,}".replace(",", "{,}")
+        rep = "0" if r.replay == 0 else (pct(r.replay) if r.replay >= 5e-5 else f"{100 * r.replay:.4f}")
+        L.append(f"{r.scheme if k != prev else ''} & {r.variant} & {r.bits} & {'--' if np.isnan(r.tolerance) else int(r.tolerance)} & $-{-r.log2_uniform:.1f}$ & "
+                 f"{r.h:.2g} & {r.h_bits:.1f} & {n} & {pct(r.rate)} ({a}) & {ci} & {rep} & {100 * r.genuine:.0f} \\\\")
+        prev = k
+    L += [r"\bottomrule", r"\end{tabular}", r"\end{table*}"]
+    open(P + "tab_guess.tex", "w").write("\n".join(L) + "\n")
+
+
+def refuse():
+    """A device that refuses fingerprints which a common guess would open."""
+    B = pd.read_csv(R + "blocklist.csv")
+    K = (1, 10, 100)
+    L = [r"\begin{table}[t]", r"\centering",
+         r"\caption{Refusing fingerprints that any of the $K$ most successful guesses would open. \emph{Ref.}: share of sessions refused. \emph{Next}: share of the remaining sessions that accept the attacker's best other guess. All values are percentages; the list and the guesses come from the training data. For pressure, the search is over whole sessions rather than chunks, hence the small difference from \cref{tab:guess}.}",
+         r"\label{tab:refuse}", r"\footnotesize\setlength{\tabcolsep}{3.4pt}", r"\begin{tabular}{@{}lrrrrrrr@{}}", r"\toprule",
+         r" & No list & " + " & ".join(rf"\multicolumn{{2}}{{c}}{{$K={k}$}}" for k in K) + r" \\ \cmidrule(lr){2-2}\cmidrule(lr){3-4}\cmidrule(lr){5-6}\cmidrule(l){7-8}",
+         r"Context & Guess" + r" & Ref. & Next" * 3 + r" \\ \midrule"]
+    for s in ("Gait, 32 bits", "Gait, 128 bits", "Heartbeats", "Pressure", "Office light"):
+        b = B[B.scheme == s].set_index("K")
+        L.append(f"{s} & {pct(b.rate[0])} & " + " & ".join(f"{pct(b.refused[k])} & {pct(b.rate[k])}" for k in K) + r" \\")
+    L += [r"\bottomrule", r"\end{tabular}", r"\end{table}"]
+    open(P + "tab_refuse.tex", "w").write("\n".join(L) + "\n")
 
 
 def nfc():
@@ -163,6 +204,8 @@ def reimplementation():
 if __name__ == "__main__":
     fastzip()
     sessions()
+    one_guess()
+    refuse()
     reimplementation()
     nfc()
     verifier()
