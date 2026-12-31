@@ -32,7 +32,7 @@ def jackknife(FA, FB, est, rng, blocks=20):
 
 
 def rates(FA, FB, FR, seeds, rng, nboot=2000):
-    per = [rb.crossval_verifier(FA, FB, FR, np.random.default_rng(s), per_tap=True) for s in range(seeds)]
+    per = [rb.crossval_verifier(FA, FB, FR, np.random.default_rng(s), per_tap=True, with_eer=True) for s in range(seeds)]
     out = {}
     for r in RATES:
         x = np.array([p[r] for p in per])                      # seeds x taps
@@ -40,6 +40,9 @@ def rates(FA, FB, FR, seeds, rng, nboot=2000):
         bs = t[rng.integers(0, len(t), (nboot, len(t)))].mean(1)
         out |= {r: t.mean(), r + "_lo": np.quantile(bs, .025), r + "_hi": np.quantile(bs, .975),
                 r + "_sd_seed": x.mean(1).std(ddof=1)}
+    for r in ("eer", "eer_remote"):
+        x = np.array([p[r] for p in per])
+        out |= {r: x.mean(), r + "_sd_seed": x.std(ddof=1)}
     return out
 
 

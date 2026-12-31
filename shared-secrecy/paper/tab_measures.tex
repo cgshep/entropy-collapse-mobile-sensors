@@ -1,0 +1,21 @@
+\begin{table*}[t]
+\centering
+\caption{How related work measures the unpredictability of context and the errors of a scheme. Shannon entropy appears once as the main measure; the studies closest to ours use min-entropy.}
+\label{tab:measures}
+\footnotesize\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{@{}llll@{}}
+\toprule
+Study & Context & Unpredictability & Errors \\ \midrule
+Sch\"urmann and Sigg~\cite{schurmann13} & Ambient sound & Statistical tests (Dieharder) & Hamming distance \\
+Halevi et al.~\cite{halevi12} & Sound and light near an NFC reader & -- & FAR, FRR \\
+Li et al.~\cite{t2pair} & User touching a device & Shannon entropy (from~\cite{shepherd25}) & FAR, FRR \\
+Edman et al.~\cite{edman16} & Wireless signal strength & Min-entropy given an eavesdropper & Bit errors \\
+Miettinen et al.~\cite{miettinen18} & Sound in homes and offices & Min-entropy given a nearby device & FAR, FRR \\
+Fomichev et al.~\cite{perils} & Five schemes in cars, offices and on users & Random walks and bit transitions & EER \\
+FastZIP~\cite{fastzip} & Car motion and air pressure & Min-entropy per bit (NIST SP~800-90B) & TAR, FAR \\
+Shepherd and Hurley~\cite{shepherd25} & Mobile sensors in four datasets & Max, Shannon, collision and min-entropy & -- \\ \midrule
+This paper & Car motion and air pressure; NFC taps & Min-entropy per bit (NIST SP~800-90B); success of the & TAR, FAR, EER \\
+ & & best guess within tolerance; guesses to open & \\
+\bottomrule
+\end{tabular}
+\end{table*}

@@ -22,18 +22,18 @@
 
 \begin{document}
 
-\title{Shared Information in Context-Based Security:\\Measurements and Attacks}
+\title{Guessing Sensor Context: Min-Entropy and\\Attacks in Zero-Interaction Security}
 
 \author{Carlton~Shepherd%
 \IEEEcompsocitemizethanks{\IEEEcompsocthanksitem C. Shepherd is with the Department of Computer Science, Durham University, UK.}}
 
 \IEEEtitleabstractindextext{%
 \begin{abstract}
-Zero-interaction pairing and proximity detection allow two devices to trust one another because their sensors recorded the same surroundings, e.g.\ the vibration of a car or the magnetic field around a payment terminal. However, such schemes are often judged by the entropy of one device's fingerprint, which does not measure what the two devices have in common. In this paper, we use public recordings from cars, offices and NFC taps to estimate the information that two co-located devices share, determine how much of it survives in the fingerprints of a recent scheme, FastZIP, and mount five attacks. Two phones in a moving car share an estimated 170--290\,bits in 10\,s of vertical acceleration, but the 24-bit fingerprints derived from them share only about 4. We then attack fuzzy commitments built over FastZIP's fingerprints, a construction that FastZIP itself avoids. An attacker who has recorded only other cars opens them at a median cost that is 41--175\,bits below their entropy, but within 31\,bits of what the devices share. For NFC taps, classifiers that accept 95\% of genuine taps also accept 58--94\% of replayed ones, and we estimate that no classifier on one sensor's features could accept fewer than a third. Consequently, context-based schemes should be assessed by what two devices share, for which the entropy of either fingerprint is no substitute.
+Zero-interaction pairing and proximity detection allow two devices to trust one another because their sensors recorded the same surroundings, e.g.\ the vibration of a car. Designers support such schemes with error rates and with the min-entropy of one device's fingerprints. However, a scheme that tolerates errors accepts any string that is close enough to the right one, which min-entropy does not reflect. We measure how often an attacker's guess is accepted, using public recordings from cars and NFC taps. Our re-implementation of FastZIP, a recent pairing scheme, has min-entropies close to the published values under the same NIST test suite. Its pressure fingerprint is sized so that a guess at uniformly random bits exposes the key to an offline search with a probability below $2^{-20}$. One fixed guess, chosen on another drive, does so in 5.2--6.4\% of sessions. A following car, aligned by an oracle, is accepted in 2.6--5.7\% of sessions that fuse four sensors. In fuzzy commitments over the same fingerprints, vertical acceleration has the highest min-entropy, at 122\,bits, but one guess opens a commitment with an estimated probability of about $2^{-19}$. For NFC taps, trained classifiers have equal error rates of 28--48\%. Context-based schemes should be sized by the measured success of a guess within their error tolerance, for which min-entropy is no substitute.
 \end{abstract}
 
 \begin{IEEEkeywords}
-Zero-interaction security, context-based authentication, mobile sensors, relay attacks, fuzzy commitment, mutual information.
+Zero-interaction security, context-based authentication, mobile sensors, min-entropy, relay attacks, fuzzy commitment.
 \end{IEEEkeywords}}
 
 \maketitle

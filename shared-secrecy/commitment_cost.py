@@ -1,24 +1,21 @@
-"""Compare the offline guessing cost of each fuzzy commitment with the entropy and the shared
-information of the fingerprints in it. Both are sums of the per-chunk estimates over the chunks
-(and sensors) of a commitment. Reads results/offline_guessing.csv and
-results/fingerprint_information.csv; writes results/commitment_cost.csv."""
+"""Cost of opening each fuzzy commitment beside the min-entropy that NIST SP 800-90B assigns to it.
+Reads results/{min_entropy_nist,fuzzy_min_entropy,offline_guessing}.csv; writes results/commitment_cost.csv."""
 import pandas as pd
 
-from run_offline import RUNLEN
-
 R = "results/"
-MODS = ["acc_v", "acc_h", "gyr", "bar"]
+PUBLISHED = dict(acc_v=.43, acc_h=.19, gyr=.05, bar=.05, fused=.33)   # FastZIP paper, Section 6.5 and Figure 10; gyr and bar are upper limits
 
 if __name__ == "__main__":
-    I = pd.read_csv(R + "fingerprint_information.csv").set_index(["exp", "mod"])
+    N = pd.read_csv(R + "min_entropy_nist.csv")
+    h = N[N["sample"] == "all chunks, all phones"].set_index("mod").h
+    G = pd.read_csv(R + "fuzzy_min_entropy.csv").set_index(["exp", "mod"])
     O = pd.read_csv(R + "offline_guessing.csv")
     rows = []
     for _, o in O.iterrows():
-        ms = MODS if o["mod"] == "fused" else [o["mod"]]
-        H, S = (RUNLEN[o["mod"]] * sum(I.loc[(o.exp, m), c] for m in ms) for c in ("H", "I"))
-        rows.append(dict(exp=o.exp, mod=o["mod"], commitments=o.runs, entropy=H, shared=S, median=o["median"],
-                         q10=o.q10, q90=o.q90, uniform=o.uniform, entropy_minus_median=H - o["median"],
-                         median_minus_shared=o["median"] - S))
+        n = o.commit_bits
+        rows.append(dict(exp=o.exp, mod=o["mod"], bits=n, commitments=o.runs, h_published=PUBLISHED[o["mod"]], h_ours=h[o["mod"]],
+                         min_entropy_published=PUBLISHED[o["mod"]] * n, min_entropy=h[o["mod"]] * n, uniform=o.uniform,
+                         one_guess=G.h_fuzz_commit[o.exp, o["mod"]], q10=o.q10, median=o["median"], q90=o.q90))
     C = pd.DataFrame(rows)
     C.to_csv(R + "commitment_cost.csv", index=False)
-    print(C.round(1).to_string())
+    print(C.round(2).to_string())

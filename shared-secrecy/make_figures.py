@@ -22,36 +22,6 @@ MK = dict(acc_v="o", acc_h="s", gyr="^", bar="D", fused="P")
 NAME = dict(acc_v="Vertical accel.", acc_h="Horizontal accel.", gyr="Yaw rate", bar="Pressure", fused="Fused")
 
 
-def waterfall():
-    W = pd.read_csv(R / "waterfall_exp5.csv")
-    stages = [("hdr", "Raw signal"), ("raw", "Shared"), ("raw_follow", "Given following car"), ("raw_cabin", "Given cabin phone"),
-              ("hdr", "FastZIP fingerprint"), ("fp_H", "Entropy"), ("fp_I", "Shared"), ("fp_I_follow", "Given following car"),
-              ("fp_I_cabin", "Given cabin phone")]
-    ypos = {k: i for i, (k, _) in enumerate(stages) if k != "hdr"}
-    fig, ax = plt.subplots(figsize=(3.5, 2.9), layout="constrained")
-    for j, r in W.iterrows():
-        m = r["mod"]; dy = (j - 1.5) * 0.1
-        for grp in (["raw", "raw_follow", "raw_cabin"], ["fp_H", "fp_I", "fp_I_follow", "fp_I_cabin"]):
-            ks = [k for k in grp if np.isfinite(r[k])]
-            ax.plot([r[k] for k in ks], [ypos[k] + dy for k in ks], color=COL[m], lw=0.8, alpha=0.6, zorder=1)
-            for k in ks:
-                hollow = m == "acc_h" and k.startswith("raw")
-                ax.plot(r[k], ypos[k] + dy, MK[m], ms=4.2, color=COL[m], mfc="white" if hollow else COL[m], mew=0.9, zorder=2)
-    ax.set_xscale("log"); ax.set_xlim(0.2, 3000)
-    ax.set_yticks(range(len(stages)), [("" if k == "hdr" else lab) for k, lab in stages])
-    for i, (k, lab) in enumerate(stages):
-        if k == "hdr":
-            ax.text(-0.02, i, lab, transform=ax.get_yaxis_transform(), ha="right", va="center", fontweight="bold")
-    ax.tick_params(axis="y", length=0); ax.set_ylim(len(stages) - 0.4, -0.6)
-    ax.set_xlabel("Bits per chunk (10 s; pressure 20 s)")
-    ax.xaxis.set_major_formatter(plt.FuncFormatter(lambda v, _: f"{v:g}"))
-    ax.grid(axis="x", color="0.9", lw=0.5, zorder=0); ax.set_axisbelow(True)
-    h = [Line2D([], [], color=COL[m], marker=MK[m], ms=4.2, lw=0.8, label=NAME[m]) for m in ["acc_v", "acc_h", "gyr", "bar"]]
-    h.append(Line2D([], [], color="0.3", marker="s", mfc="white", ms=4.2, lw=0, label="3-axis bound"))
-    fig.legend(handles=h, loc="outside lower center", ncols=3, handlelength=1.6, columnspacing=0.9)
-    fig.savefig(FIG / "waterfall.pdf"); plt.close(fig)
-
-
 def offline(pkl):
     off = pickle.load(open(pkl, "rb"))
     order = ["bar", "acc_h", "acc_v", "fused", "gyr"]
@@ -76,65 +46,65 @@ def offline(pkl):
 
 
 def cost():
-    """Attack cost of each commitment beside its fingerprint entropy and shared information."""
+    """Guesses needed to open each commitment beside the min-entropy of its fingerprint string."""
     C = pd.read_csv(R / "commitment_cost.csv")
-    order = ["gyr", "fused", "acc_v", "acc_h", "bar"]
     fig, ax = plt.subplots(figsize=(3.5, 2.75), layout="constrained")
     y, ticks = 0, []
-    for m in order:
+    for m in ["acc_v", "fused", "acc_h", "gyr", "bar"]:
         for e, lab in (("exp-5_adv", "5"), ("exp-3_adv", "3")):
             r = C[(C["mod"] == m) & (C.exp == e)].iloc[0]
             hi = r.q90 if np.isfinite(r.q90) else 120
-            ax.plot([r.shared, r.entropy], [y, y], color="0.85", lw=0.8, zorder=0)
             ax.plot([r.q10, hi], [y, y], color="#D55E00", lw=1.2, zorder=1)
             if not np.isfinite(r.q90):
                 ax.plot(hi, y, ">", color="#D55E00", ms=3.5, zorder=1)
-            ax.plot(r.entropy, y, "D", color="0.35", mfc="white", ms=4, mew=0.9, zorder=3)
-            ax.plot(r.shared, y, "s", color="#0072B2", ms=4, zorder=3)
+            ax.plot(r.min_entropy, y, "D", color="0.25", mfc="white", ms=4.2, mew=0.9, zorder=3)
+            ax.plot(r.one_guess, y, "s", color="#0072B2", ms=4, zorder=3)
             ax.plot(r["median"], y, "o", color="#D55E00", ms=4.4, zorder=4)
             ticks.append((y, f"{NAME[m]}, exp. {lab}")); y += 1
         y += 0.45
     ax.axvline(128, color="0.25", lw=0.9, ls="--", zorder=1)
     ax.set_yticks([a for a, _ in ticks], [b for _, b in ticks]); ax.tick_params(axis="y", length=0)
-    ax.set_ylim(y - 0.6, -0.7); ax.set_xlim(0, 222); ax.set_xticks([0, 32, 64, 96, 128, 160, 192])
+    ax.set_ylim(y - 0.6, -0.7); ax.set_xlim(0, 134); ax.set_xticks([0, 32, 64, 96, 128])
     ax.set_xlabel("Bits per commitment, or $\\log_2$ of guesses")
     ax.grid(axis="x", color="0.93", lw=0.5); ax.set_axisbelow(True)
-    h = [Line2D([], [], color="#D55E00", marker="o", ms=4.4, lw=1.2, label="Guesses (median, 10\u201390%)"),
-         Line2D([], [], color="0.35", marker="D", mfc="white", ms=4, lw=0, label="Fingerprint entropy"),
-         Line2D([], [], color="#0072B2", marker="s", ms=4, lw=0, label="Shared information"),
+    h = [Line2D([], [], color="0.25", marker="D", mfc="white", ms=4.2, lw=0, label="Min-entropy (SP 800-90B)"),
+         Line2D([], [], color="#0072B2", marker="s", ms=4, lw=0, label="Best single guess"),
+         Line2D([], [], color="#D55E00", marker="o", ms=4.4, lw=1.2, label="Guesses (median, 10\u201390%)"),
          Line2D([], [], color="0.25", ls="--", lw=0.9, label="128-bit target")]
     fig.legend(handles=h, loc="outside lower center", ncols=2, columnspacing=1.0, handlelength=1.8)
     fig.savefig(FIG / "cost.pdf"); plt.close(fig)
 
 
-def office():
-    """Hourly shared information of light and pressure over the recorded week."""
-    O = pd.read_csv(R / "office_rates.csv")
-    t0 = O.tmid.min(); h0 = O.loc[O.tmid.idxmin(), "hour"]
-    O["h"] = (O.tmid - t0) / 3600 + h0                                    # hours since Tuesday 00:00
-    fig, axs = plt.subplots(2, 1, figsize=(3.5, 2.7), layout="constrained", sharex=True)
-    for ax, s, lab in ((axs[0], "lux", "Light"), (axs[1], "bar", "Pressure")):
-        for d in range(7):
-            if d not in (4, 5):
-                ax.axvspan(24 * d + 8, 24 * d + 19, color="0.94", lw=0, zorder=0)
-        for room, c, mk in ((1, "#0072B2", "o"), (2, "#D55E00", "^"), (3, "#009E73", "s")):
-            g = O[(O.sensor == s) & (O.room == room)].sort_values("h")
-            v = g.none.clip(lower=1e-3) if s == "lux" else 1e3 * g.none
-            ax.plot(g.h, v, mk, color=c, ms=1.8, mew=0, alpha=0.85)
-        ax.set_title(lab, loc="left", fontsize=8, pad=3)
-    axs[0].set_yscale("log"); axs[0].set_ylim(6e-4, 200)
-    axs[0].set_yticks([1e-3, 1e-1, 1e1], ["\u22640.001", "0.1", "10"]); axs[0].minorticks_off()
-    axs[0].set_ylabel("bits/s"); axs[1].set_ylabel("$10^{-3}$ bits/s")
-    axs[1].set_ylim(-20, 105)
-    axs[1].set_xticks([24 * d for d in range(8)], [""] * 8)
-    axs[1].set_xlim(4, 170)
-    for d, n in enumerate(["Tue", "Wed", "Thu", "Fri", "Sat", "Sun", "Mon"]):
-        axs[1].text(24 * d + 12, -0.06, n, transform=axs[1].get_xaxis_transform(), ha="center", va="top", fontsize=7)
-    h = [Line2D([], [], color=c, marker=mk, ms=3.5, lw=0, label=f"Room {r}") for r, c, mk in ((1, "#0072B2", "o"), (2, "#D55E00", "^"), (3, "#009E73", "s"))]
-    fig.legend(handles=h, loc="outside lower center", ncols=3, columnspacing=1.2, handletextpad=0.2)
-    fig.savefig(FIG / "office.pdf"); plt.close(fig)
-    over = O[(O.sensor == "bar") & (1e3 * O.none > 105)]
-    print("pressure hours above the axis:", len(over), over.none.max())
+def sessions():
+    """Share of FastZIP sessions in which one submitted string is accepted, both experiments pooled."""
+    S = pd.read_csv(R / "fastzip_sessions.csv")
+    S = S[S.chunks == S["mod"].map(dict(acc_v=6, acc_h=5, gyr=4, bar=5, fused=2))]
+    fig, ax = plt.subplots(figsize=(3.5, 2.5), layout="constrained")
+    order = ["acc_v", "acc_h", "gyr", "bar", "fused"]
+    for y, m in enumerate(order):
+        g = S[S["mod"] == m]
+        p = lambda k: np.average(g[k], weights=g.sessions)
+        ax.plot([2 ** -g.accept_uniform.iloc[0], p("accept_cabin")], [y, y], color="0.88", lw=0.8, zorder=0)
+        ax.plot(2 ** -g.accept_uniform.iloc[0], y, "|", color="black", ms=9, mew=1.4)
+        ax.plot(p("accept_guess_model"), y, "s", color="#0072B2", mfc="white", ms=4.2, mew=0.9)
+        if g.accept_guess_n.sum():
+            ax.plot(p("accept_guess"), y, "s", color="#0072B2", ms=4.2)
+        ax.plot(p("accept_follow"), y, "o", color="#D55E00", ms=4.4)
+        ax.plot(p("accept_cabin"), y, "D", color="0.35", mfc="white", ms=4, mew=0.9)
+        print(m, 2 ** -g.accept_uniform.iloc[0], p("accept_guess_model"), p("accept_guess"), p("accept_follow"), p("accept_cabin"), g.sessions.sum())
+    ax.axvline(2 ** -20, color="0.25", lw=0.9, ls="--", zorder=1)
+    ax.set_xscale("log"); ax.set_xlim(3e-15, 3); ax.set_xticks([1e-14, 1e-11, 1e-8, 1e-5, 1e-2, 1]); ax.minorticks_off()
+    ax.set_yticks(range(5), [NAME[m] for m in order]); ax.tick_params(axis="y", length=0); ax.set_ylim(4.5, -0.5)
+    ax.set_xlabel("Probability that a session accepts the string")
+    ax.grid(axis="x", color="0.93", lw=0.5); ax.set_axisbelow(True)
+    h = [Line2D([], [], color="black", marker="|", lw=0, ms=9, mew=1.4, label="Guess, uniform bits"),
+         Line2D([], [], color="#0072B2", marker="s", lw=0, ms=4.2, label="Best guess (counted)"),
+         Line2D([], [], color="#0072B2", marker="s", mfc="white", lw=0, ms=4.2, label="Best guess (estimated)"),
+         Line2D([], [], color="#D55E00", marker="o", lw=0, ms=4.4, label="Following car"),
+         Line2D([], [], color="0.35", marker="D", mfc="white", lw=0, ms=4, label="Phone in the cabin"),
+         Line2D([], [], color="0.25", ls="--", lw=0.9, label="$2^{-20}$")]
+    fig.legend(handles=h, loc="outside lower center", ncols=2, columnspacing=1.0, handlelength=1.6)
+    fig.savefig(FIG / "sessions.pdf"); plt.close(fig)
 
 
 def nfc():
@@ -169,9 +139,8 @@ def nfc():
 if __name__ == "__main__":
     FIG.mkdir(parents=True, exist_ok=True)
     pkl = Path(sys.argv[1] if len(sys.argv) > 1 else "/home/user/data/offline.pkl")
-    waterfall()
     cost()
-    office()
+    sessions()
     nfc()
     if pkl.exists():
         offline(pkl)

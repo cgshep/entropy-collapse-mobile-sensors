@@ -1,0 +1,20 @@
+\begin{table}[t]
+\centering
+\caption{NFC proximity checks. \emph{EER}: equal error rate of the cross-validated classifier against taps recorded in another transaction (\emph{Replay}) and against the relay's remote device, averaged over 20 fold assignments. \emph{Lowest FAR}: the least that any check on the same features could accept at a true-accept rate of 95\%, from~\eqref{eq:far} and the estimated mutual information, $I$ ($\pm$ one standard error).}
+\label{tab:nfc}
+\footnotesize\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+ & & \multicolumn{2}{c}{EER (\%)} & $I$ & Lowest \\ \cmidrule(lr){3-4}
+Sensor & Taps & Replay & Remote & (bits) & FAR (\%) \\ \midrule
+Magnetometer & 372 & 28 & 32 & 1.24 $\pm$ 0.08 & 34 \\
+Light & 375 & 34 & 35 & 0.88 $\pm$ 0.18 & 44 \\
+Linear accel. & 380 & 39 & 42 & 0.65 $\pm$ 0.10 & 52 \\
+Rotation vector & 361 & 41 & 42 & 0.53 $\pm$ 0.10 & 58 \\
+Accelerometer & 385 & 42 & 40 & 0.38 $\pm$ 0.08 & 65 \\
+Gyroscope & 380 & 44 & 46 & 0.33 $\pm$ 0.08 & 68 \\
+Gravity & 411 & 48 & 49 & 0.09 $\pm$ 0.05 & 84 \\
+All seven & 164 & 31 & 35 & 3.46 $\pm$ 0.57 & 7 \\
+\bottomrule
+\end{tabular}
+\end{table}
