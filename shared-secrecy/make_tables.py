@@ -125,8 +125,37 @@ def verifier():
     open(P + "tab_verifier.tex", "w").write("\n".join(L) + "\n")
 
 
+def authors_code():
+    """Our re-implementation beside the FastZIP authors' own code."""
+    D = pd.read_csv(R + "authors_code.csv").set_index(["exp", "mod", "measure"])
+    pub = dict(acc_v="0.43", acc_h="0.19", gyr="$<$0.05", bar="$<$0.05", fused="0.33")
+    L = [r"\begin{table}[t]", r"\centering",
+         r"\caption{Our re-implementation (\emph{Ours}) and the FastZIP authors' code (\emph{Theirs}) on the same recordings. The attacks and session lengths are those of \cref{tab:fastzip,tab:sessions}. Published min-entropies are from the FastZIP paper~\cite{fastzip}.}",
+         r"\label{tab:authors}", r"\footnotesize\setlength{\tabcolsep}{4.2pt}", r"\begin{tabular}{@{}lrrrr@{}}", r"\toprule",
+         r"Min-entropy per bit & & Published & Ours & Theirs \\ \midrule"]
+    for m in NAMES:
+        r = D.loc[("both", m, "min-entropy per bit")]
+        L.append(f"{NAMES[m]} & & {pub[m]} & {r.ours:.3f} & {r.authors:.3f} \\\\")
+    L += [r"\midrule", r" & \multicolumn{2}{c}{Experiment 5} & \multicolumn{2}{c}{Experiment 3} \\ \cmidrule(lr){2-3}\cmidrule(l){4-5}",
+          r" & Ours & Theirs & Ours & Theirs \\ \midrule"]
+    row = lambda lab, m, k, f: L.append(f"{lab} & " + " & ".join(f(D.loc[(e, m, k)][c]) for e in EXPS for c in ("ours", "authors")) + r" \\")
+    f0, f1 = lambda x: f"{100 * x:.0f}", lambda x: f"{x:.1f}"
+    for m, lab in (("bar", "Pressure"), ("fused", "Fused")):
+        L.append(rf"\multicolumn{{5}}{{@{{}}l}}{{\emph{{{lab}, share of sessions (\%)}}}} \\")
+        for k, n in (("accept_guess", "Best guess accepted"), ("close_guess", "Best guess close"), ("accept_follow", "Following car accepted"),
+                     ("close_follow", "Following car close"), ("accept_cabin", "Cabin phone accepted")):
+            row(n, m, "session " + k, f0 if "cabin" in k else pct)
+        L.append(r"\addlinespace[2pt]")
+    L.append(r"\multicolumn{5}{@{}l}{\emph{Fuzzy commitment, median $\log_2$ guesses}} \\")
+    for m in NAMES:
+        row(NAMES[m], m, "commitment median (log2)", f1)
+    L += [r"\bottomrule", r"\end{tabular}", r"\end{table}"]
+    open(P + "tab_authors.tex", "w").write("\n".join(L) + "\n")
+
+
 if __name__ == "__main__":
     fastzip()
     sessions()
+    authors_code()
     nfc()
     verifier()

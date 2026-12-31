@@ -1,0 +1,39 @@
+\begin{table}[t]
+\centering
+\caption{Our re-implementation (\emph{Ours}) and the FastZIP authors' code (\emph{Theirs}) on the same recordings. The attacks and session lengths are those of \cref{tab:fastzip,tab:sessions}. Published min-entropies are from the FastZIP paper~\cite{fastzip}.}
+\label{tab:authors}
+\footnotesize\setlength{\tabcolsep}{4.2pt}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Min-entropy per bit & & Published & Ours & Theirs \\ \midrule
+Vert.\ accel. & & 0.43 & 0.565 & 0.422 \\
+Horiz.\ accel. & & 0.19 & 0.213 & 0.228 \\
+Yaw rate & & $<$0.05 & 0.067 & 0.047 \\
+Pressure & & $<$0.05 & 0.045 & 0.045 \\
+Fused & & 0.33 & 0.281 & 0.322 \\
+\midrule
+ & \multicolumn{2}{c}{Experiment 5} & \multicolumn{2}{c}{Experiment 3} \\ \cmidrule(lr){2-3}\cmidrule(l){4-5}
+ & Ours & Theirs & Ours & Theirs \\ \midrule
+\multicolumn{5}{@{}l}{\emph{Pressure, share of sessions (\%)}} \\
+Best guess accepted & 3.0 & 3.3 & 4.3 & 5.1 \\
+Best guess close & 5.2 & 5.8 & 6.4 & 7.4 \\
+Following car accepted & 27.8 & 26.1 & 9.4 & 9.1 \\
+Following car close & 58.1 & 53.1 & 28.5 & 26.8 \\
+Cabin phone accepted & 66 & 62 & 52 & 45 \\
+\addlinespace[2pt]
+\multicolumn{5}{@{}l}{\emph{Fused, share of sessions (\%)}} \\
+Best guess accepted & 0 & 0 & 0 & 0 \\
+Best guess close & 14.4 & 12.4 & 16.7 & 13.3 \\
+Following car accepted & 5.7 & 4.2 & 2.6 & 2.7 \\
+Following car close & 88.6 & 86.1 & 72.6 & 73.4 \\
+Cabin phone accepted & 85 & 72 & 84 & 79 \\
+\addlinespace[2pt]
+\multicolumn{5}{@{}l}{\emph{Fuzzy commitment, median $\log_2$ guesses}} \\
+Vert.\ accel. & 37.7 & 39.0 & 36.1 & 35.2 \\
+Horiz.\ accel. & 27.3 & 29.5 & 28.1 & 26.9 \\
+Yaw rate & 67.5 & 66.6 & 68.6 & 67.9 \\
+Pressure & 21.0 & 22.1 & 28.0 & 30.2 \\
+Fused & 42.5 & 42.7 & 45.6 & 45.1 \\
+\bottomrule
+\end{tabular}
+\end{table}

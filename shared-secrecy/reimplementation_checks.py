@@ -1,6 +1,6 @@
 """How far our FastZIP re-implementation depends on three choices in which it differs from the
-authors' evaluation code (github.com/seemoo-lab/fastzip, commit dd572a6). That code was read, not run
-or copied; everything below uses our own pipeline.
+authors' evaluation code (github.com/seemoo-lab/fastzip, commit dd572a6). Everything below uses our own
+pipeline; authors_code/ runs theirs.
 
 1. Their evaluation aligns every pair of chunks by cross-correlation before comparing them.
 2. Their fused chunk pairs a 10 s chunk with the 20 s of pressure that ends with it, ours with the
