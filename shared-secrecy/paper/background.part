@@ -1,0 +1,28 @@
+% ----------------------------------------------------------------------------
+\section{How Context-Based Pairing Works}
+\label{sec:background}
+
+\subsection{From a sensor to a key}
+\label{sec:pairing}
+Our running example is the 32-bit version of BANDANA~\cite{bandana,jagger}, with one phone, $A$, at the waist and another, $B$, on the arm. Each phone cuts its recording into step cycles and divides each cycle into quarters. It then compares the vertical acceleration in each quarter with the average for that quarter over the session, and writes a 1 if the acceleration is below the average and a 0 if it is above. Twelve cycles, or about 14\,s of walking, give 48\,bits. The 16\,bits that were closest to the average are discarded as unreliable, and the other 32 are the fingerprint. Which positions were discarded is announced openly, and so an attacker knows them too.
+
+The two fingerprints are similar but rarely equal, and the phones must derive one key from them. There are two common ways to do so. In a \emph{fuzzy commitment}~\cite{fuzzycommit}, $A$ hides a random key with its fingerprint and an error-correcting code, and sends the result to $B$, who can recover the key if its own fingerprint is close enough. An eavesdropper can test guesses against this message on its own computer, and nothing limits how many. A \emph{password-authenticated key exchange} (PAKE) prevents this. Here, the fingerprint is the password, and an attacker must take part in a session to test a single guess. BANDANA corrects the errors and then runs a PAKE, and FastZIP~\cite{fastzip} uses a PAKE that tolerates the errors itself~\cite{fpake}. In this paper, we assume the better case for the scheme, i.e.\ that the attacker has one guess per session.
+
+Other schemes compare two recordings directly and derive no key, e.g.\ to confirm that a phone is next to a payment terminal~\cite{halevi12} or to the computer of its owner~\cite{truong14,shrestha19}. Our earlier work found ambient sensors to be unreliable for the former~\cite{shepherd17,gurulian17,markantonakis24}. These checks are outside the scope of this paper, and the reader is referred to~\cite{fomichev18,conti20} for surveys.
+
+\subsection{Why fingerprints are thought to be hard to guess}
+\label{sec:rwentropy}
+\input{tab_schemes.tex}
+
+\Cref{tab:schemes} lists the five schemes that we attack and the evidence that their designers offer, which takes three forms.
+
+\runin{Randomness tests} BANDANA, H2H and the sound scheme pass standard suites of statistical tests, and their security is then computed as if each bit were a fair coin toss. For 32 such bits, of which eight may be wrong, a guess succeeds once in 286 attempts. We refer to this as the rate for random bits. The tests look for patterns within a long sequence of bits. They cannot show that a key is secret, as Edman et al.~\cite{edman16} argued for keys derived from wireless signals.
+
+\runin{Min-entropy} If the most common fingerprint occurs with probability $p$, the min-entropy is $-\log_2 p$\,bits. An attacker who must guess a fingerprint with 10\,bits of min-entropy exactly succeeds at most once in $2^{10}=1{,}024$ attempts. The US standards body, NIST, publishes a tool that estimates min-entropy for random number generators~\cite{nist90b}. The FastZIP authors applied it, found that their bits were far from random, and advised the use of several sensors and longer sessions. Others have used the same tool on heartbeats~\cite{ortizmartin20} and, in our earlier work, on the sensors of mobile phones~\cite{shepherd25}.
+
+\runin{Surprisal} In the scheme of Miettinen et al., a device computes how improbable its own fingerprint is at that time of day, and counts a session only if the fingerprint is improbable enough.
+
+None of the three considers the errors that a scheme forgives. Fuller et al.~\cite{fuller20} define a quantity that does, \emph{fuzzy min-entropy}, which describes the probability that the best single string is close enough to a fingerprint to be accepted. We do not claim the notion, but the evaluations of these five schemes do not report it. Our measurements estimate this probability for each of them.
+
+\subsection{Earlier attacks}
+Fomichev et al.~\cite{perils} reproduced five context-based schemes on common recordings and measured how often a device in another room or car is accepted. They found error rates of up to 52.8\% and advised against the use of context alone. Br\"usch et al.~\cite{bruesch20} broke gait pairing with a video of the walker. Miettinen et al.\ showed that Wi-Fi and Bluetooth contexts recorded earlier at the same place can be replayed~\cite{miettinen15}, and measured how often a device in the next room is accepted~\cite{miettinen18}. These attackers observe the victim or its surroundings, whereas ours does not. The closest parallel is in biometrics, where Roy et al.~\cite{masterprint} constructed \emph{MasterPrints}, i.e.\ partial images of a human fingerprint that each match many different people. The fixed guess is their equivalent for sensor context.

@@ -1,0 +1,16 @@
+mod,sample,nbits,h,worst,ones
+acc_v,"all chunks, all phones",325320,0.42165586730370946,LRS,0.494473134144842
+acc_v,"separate chunks, all phones",175968,0.5478480170224058,Collision,0.4938738861611202
+acc_v,"separate chunks, one phone",18552,0.5484264875931101,Collision,0.4897585166019836
+acc_h,"all chunks, all phones",428880,0.22780847446782038,LRS,0.5001608841634023
+acc_h,"separate chunks, all phones",234528,0.264867607751566,LRS,0.5005201937508528
+acc_h,"separate chunks, one phone",26736,0.3356078973791822,Collision,0.49985038898862955
+gyr,"all chunks, all phones",187936,0.04727510437475036,LRS,0.4996807423803848
+gyr,"separate chunks, all phones",105536,0.08139120005905279,LRS,0.50047377198302
+gyr,"separate chunks, one phone",11152,0.21577321228526233,Collision,0.5
+bar,"all chunks, all phones",246372,0.045163416312804655,t-Tuple,0.4996996411929927
+bar,"separate chunks, all phones",71964,0.12945257585077777,LRS,0.4992774164860208
+bar,"separate chunks, one phone",7680,0.1310123551865713,Collision,0.49765625
+fused,"all chunks, all phones",330752,0.3236372478214798,LRS,0.4985245743034056
+fused,"separate chunks, all phones",144400,0.3167293669295039,Collision,0.4987465373961219
+fused,"separate chunks, one phone",17632,0.3272328000673144,Collision,0.49716424682395643

@@ -1,0 +1,17 @@
+\begin{table}[t]
+\centering
+\caption{A list of 100 common strings protects every fingerprint except the 32-bit one for gait. The last column gives the share of sessions that were not refused but accept the attacker's best guess from outside the list. For air pressure, the list is built from whole sessions instead of chunks, and so the first guess is slightly weaker than in \cref{fig:guesses}.}
+\label{tab:refuse}
+\footnotesize\setlength{\tabcolsep}{5pt}
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+ & Best guess, & Sessions & Best guess, \\
+Fingerprint & no list & refused & with list \\ \midrule
+Gait, 32 bits & 11.7\% & 88.7\% & 1.1\% \\
+Gait, 128 bits & 2.0\% & 3.3\% & 0 of 1{,}131 \\
+Heartbeats & 0.41\% & 6.4\% & 0.020\% \\
+Air pressure in a car & 3.8\% & 27.2\% & 0 of 1{,}010 \\
+Office light & 93.9\% & 94.3\% & 0 of 118 \\
+\bottomrule
+\end{tabular}
+\end{table}

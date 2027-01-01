@@ -1,0 +1,26 @@
+\begin{table*}[t]
+\centering
+\caption{Per-chunk acceptance of FastZIP's fingerprints and the cost of guessing fuzzy commitments built on them, for experiments 5 and 3 after training on the other. A row covers 2{,}036--11{,}470 chunks of 10\,s (20\,s for pressure). \emph{Genuine}: a co-located phone, with every pair of chunks aligned as in the authors' evaluation; \emph{Replay}: a random fingerprint from the other experiment; \emph{1 guess}: the best fixed fingerprint; \emph{Follow}: the following car. Min-entropy is in bits per bit, as published and as measured here. Fuzzy commitment: length; min-entropy at our measured rate; $-\log_2$ of the probability that a uniformly random guess and the best fixed guess open it; median $\log_2$ of guesses; and share opened within $2^{60}$. FastZIP itself uses a fuzzy PAKE, to which the last six columns do not apply.}
+\label{tab:fastzip}
+\footnotesize\setlength{\tabcolsep}{3.8pt}
+\begin{tabular}{@{}llrrrrrrrrrrrr@{}}
+\toprule
+ & & \multicolumn{4}{c}{Acceptance (\%)} & \multicolumn{2}{c}{Min-entropy} & \multicolumn{6}{c}{Fuzzy commitment (bits)} \\ \cmidrule(lr){3-6}\cmidrule(lr){7-8}\cmidrule(l){9-14}
+Fingerprint & Exp. & Genuine & Replay & 1 guess & Follow & \cite{fastzip} & Here & Length & Min-ent. & Uniform & 1 guess & Median & $\le2^{60}$ \\ \midrule
+Vert.\ accel. & 5 & 88 & 3.8 & 7.7 & 34.6 & 0.43 & 0.42 & 216 & 91 & 31.2 & 20.3 & 39.0 & 100\% \\
+ & 3 & 82 & 3.8 & 7.7 & 24.9 &  &  & 216 & 91 & 31.2 & 20.7 & 35.2 & 100\% \\
+\addlinespace[1pt]
+Horiz.\ accel. & 5 & 83 & 4.7 & 15.8 & 16.6 & 0.19 & 0.23 & 192 & 44 & 39.6 & 11.8 & 29.5 & 100\% \\
+ & 3 & 87 & 4.7 & 14.1 & 15.4 &  &  & 192 & 44 & 39.6 & 12.5 & 26.0 & 100\% \\
+\addlinespace[1pt]
+Turns & 5 & 86 & 2.1 & 8.7 & 22.0 & $<$0.05 & 0.047 & 160 & 8 & 108.9 & 25.8 & 66.6 & 31\% \\
+ & 3 & 90 & 2.1 & 8.1 & 19.2 &  &  & 160 & 8 & 108.9 & 26.4 & 67.9 & 28\% \\
+\addlinespace[1pt]
+Pressure & 5 & 86 & 19.9 & 33.0 & 55.2 & $<$0.05 & 0.045 & 156 & 7 & 97.9 & 13.9 & 22.1 & 98\% \\
+ & 3 & 80 & 19.9 & 30.3 & 38.8 &  &  & 156 & 7 & 97.9 & 15.0 & 30.2 & 86\% \\
+\addlinespace[1pt]
+Combined & 5 & 89 & 0.013 & 0.1 & 10.3 & 0.33 & 0.32 & 228 & 74 & 68.1 & 19.9 & 43.0 & 88\% \\
+ & 3 & 89 & 0.011 & 0.4 & 7.1 &  &  & 228 & 74 & 68.1 & 21.7 & 46.0 & 87\% \\
+\bottomrule
+\end{tabular}
+\end{table*}

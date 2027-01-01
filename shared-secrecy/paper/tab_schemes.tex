@@ -1,0 +1,17 @@
+\begin{table*}[t]
+\centering
+\caption{The five schemes that we attack. A fingerprint is accepted if no more than the given number of its bits are wrong. H2H weighs errors by position instead. The last column states who computed the fingerprints that we attack.}
+\label{tab:schemes}
+\footnotesize\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}lllrll@{}}
+\toprule
+Scheme & What the sensors record & Designers' evidence & Bits (errors) & Our recordings & Fingerprints \\ \midrule
+BANDANA~\cite{bandana,jagger} & Steps of the wearer & Randomness tests & 32 (8) or 128 (25) & 15 people walking~\cite{realworld} & This paper \\
+H2H~\cite{h2h} & Time between heartbeats & Randomness tests & 60 (weighted) & 88 electrocardiograms~\cite{mitbih,fantasia} & This paper \\
+Miettinen et al.~\cite{miettinen14} & Changes of light & Surprisal & 60 (6) & 24 sensors, 3 offices, a week~\cite{perils} & This paper \\
+ & Changes of noise level & Surprisal & 60 (6) & 12 sensors, 2 cars, 3\,h~\cite{perils} & Released~\cite{perils} \\
+FastZIP~\cite{fastzip} & Car motion, air pressure & Min-entropy & 60 (4) to 152 (30) & 2 cars, 5.1\,h~\cite{fastzip} & Authors' code~\cite{fastzipcode} \\
+Sch\"urmann and Sigg~\cite{schurmann13} & Ambient sound & Randomness tests & 496 (148) & 12 sensors, 2 cars, 3\,h~\cite{perils} & Released~\cite{perils} \\
+\bottomrule
+\end{tabular}
+\end{table*}

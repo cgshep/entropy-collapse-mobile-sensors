@@ -1,0 +1,26 @@
+\begin{table*}[t]
+\centering
+\caption{The phase-only verifier on experiments 5 and 3, with its prior fitted on the other. A window sums the scores of $k$ chunks of 10\,s spaced 20\,s apart and takes the best of five residual lags. \emph{Replay} pairs a window with every window of the other experiment's recordings (number accepted in parentheses). If the verifier's assumption held, its rate could not exceed $5\cdot2^{-\gamma}$, i.e.\ $4.8\cdot10^{-6}$ at $\gamma=20$ and $4.7\cdot10^{-9}$ at $\gamma=30$. \emph{Follow}: the following car with an oracle time shift.}
+\label{tab:verifier}
+\footnotesize
+\begin{tabular}{@{}llrrrrrrrr@{}}
+\toprule
+ & & & Median & \multicolumn{2}{c}{Genuine (\%)} & \multicolumn{2}{c}{Replay} & \multicolumn{2}{c}{Follow (\%)} \\ \cmidrule(lr){5-6}\cmidrule(lr){7-8}\cmidrule(l){9-10}
+Signal & Exp. & $k$ & bits & $\gamma=20$ & $\gamma=30$ & $\gamma=20$ & $\gamma=30$ & $\gamma=20$ & $\gamma=30$ \\ \midrule
+Vert.\ accel., 0.3--45\,Hz & 5 & 1 & 53 & 80.6 & 71.5 & $7.8\cdot10^{-6}$ (7) & $3.3\cdot10^{-6}$ (3) & 20.9 & 12.6 \\
+ & 5 & 6 & 298 & 99.1 & 98.3 & 0 & 0 & 65.9 & 59.7 \\
+ & 3 & 1 & 35 & 68.3 & 55.4 & $1.1\cdot10^{-5}$ (11) & $2.1\cdot10^{-6}$ (2) & 7.0 & 3.9 \\
+ & 3 & 6 & 228 & 95.9 & 94.3 & 0 & 0 & 26.4 & 21.6 \\
+\addlinespace[2pt]
+Vert.\ accel., 4--45\,Hz & 5 & 1 & 25 & 56.6 & 44.9 & $2.1\cdot10^{-5}$ (19) & $4.4\cdot10^{-6}$ (4) & 4.0 & 1.8 \\
+ & 5 & 6 & 117 & 98.4 & 95.1 & $2.6\cdot10^{-5}$ (11) & $1.2\cdot10^{-5}$ (5) & 24.2 & 16.3 \\
+ & 3 & 1 & 17 & 43.9 & 30.1 & $3.1\cdot10^{-5}$ (30) & $4.2\cdot10^{-6}$ (4) & 1.5 & 0.6 \\
+ & 3 & 6 & 98 & 93.6 & 87.9 & $1.1\cdot10^{-5}$ (6) & 0 & 7.3 & 4.0 \\
+\addlinespace[2pt]
+Yaw rate, 0.3--45\,Hz & 5 & 1 & 69 & 90.4 & 84.4 & $2.2\cdot10^{-3}$ (2023) & $1.4\cdot10^{-3}$ (1231) & 5.1 & 3.6 \\
+ & 5 & 6 & 406 & 100.0 & 100.0 & $2.5\cdot10^{-3}$ (1086) & $1.5\cdot10^{-3}$ (648) & 15.7 & 12.7 \\
+ & 3 & 1 & 69 & 92.9 & 87.3 & $2.4\cdot10^{-3}$ (2277) & $1.1\cdot10^{-3}$ (1043) & 5.8 & 3.6 \\
+ & 3 & 6 & 376 & 99.7 & 99.5 & $4.9\cdot10^{-4}$ (261) & $3.3\cdot10^{-4}$ (173) & 10.2 & 7.8 \\
+\bottomrule
+\end{tabular}
+\end{table*}

@@ -1,0 +1,55 @@
+\documentclass[10pt,journal,compsoc]{IEEEtran}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{xcolor}
+\usepackage{url}
+\usepackage[hidelinks]{hyperref}
+\usepackage[capitalise,nameinlink]{cleveref}
+
+\newcommand{\runin}[1]{\par\addvspace{3pt plus 1pt}\noindent\textbf{#1.}\enspace\ignorespaces}
+\newcommand{\todo}[1]{\textcolor{red}{[#1]}}
+\crefformat{section}{\S#2#1#3}
+\Crefformat{section}{\S#2#1#3}
+\crefmultiformat{section}{\S#2#1#3}{ and~\S#2#1#3}{, \S#2#1#3}{ and~\S#2#1#3}
+\crefformat{subsection}{\S#2#1#3}
+\Crefformat{subsection}{\S#2#1#3}
+\crefformat{equation}{(#2#1#3)}
+\Crefformat{equation}{Equation~(#2#1#3)}
+
+\begin{document}
+
+\title{Guessing Sensor Context: One Fixed Guess\\Against Device Pairing Schemes}
+
+\author{Carlton~Shepherd%
+\IEEEcompsocitemizethanks{\IEEEcompsocthanksitem C. Shepherd is with the Department of Computer Science, Durham University, UK.}}
+
+\IEEEtitleabstractindextext{%
+\begin{abstract}
+Two devices can pair without a password if their sensors record the same surroundings, e.g.\ the steps of the person who wears them or the light in a room. Each device turns its recording into a string of bits, and the pairing succeeds if the two strings are similar. They need not be equal, since no two sensors record exactly the same signal. We show that this allowance for errors helps an attacker who has never observed the victim. For each of five published schemes, we choose one string on recordings of some people, cars or offices, and submit it to recordings of others. A scheme based on gait accepts its string in 12\% of sessions, where the published analysis gives 0.35\%, and one based on office light accepts it in 94\%. Fingerprints of sound and noise resist the attack, but their published settings also reject most genuine devices. The evidence that designers offer, such as randomness tests and min-entropy, did not reveal this, because it ignores the errors that a scheme forgives. A device can defend itself by refusing any fingerprint that a common guess would open. This works for heartbeats and air pressure, but not for the shorter of two gait fingerprints, where it refuses 89\% of sessions. We recommend that evaluations of such schemes report how often the best single guess succeeds.
+\end{abstract}
+
+\begin{IEEEkeywords}
+Device pairing, context-based authentication, mobile sensors, guessing attacks, min-entropy.
+\end{IEEEkeywords}}
+
+\maketitle
+\IEEEdisplaynontitleabstractindextext
+\IEEEpeerreviewmaketitle
+
+\input{intro.part}
+\input{background.part}
+\input{model.part}
+\input{results.part}
+\input{discussion.part}
+\input{appendix.part}
+
+\bibliographystyle{IEEEtran}
+\bibliography{refs}
+
+\begin{IEEEbiographynophoto}{Carlton Shepherd}
+is with the Department of Computer Science, Durham University, UK.
+\end{IEEEbiographynophoto}
+
+\end{document}

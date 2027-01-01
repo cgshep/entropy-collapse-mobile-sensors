@@ -1,0 +1,31 @@
+% ----------------------------------------------------------------------------
+\section{Discussion}
+\label{sec:discussion}
+
+\subsection{Recommendations}
+\runin{Report the best single guess} We recommend that every evaluation of a context-based scheme states how often one string, chosen on other people or places, opens a complete session. Designers already hold the recordings that this needs, since they collect them to measure error rates. If no session accepts the guess, the number of independent sessions shows what has been ruled out. Randomness tests and min-entropy do not replace this measurement.
+
+\runin{Report security and usability at one setting} Fingerprints of sound and noise resisted the guess at a setting that also rejects most genuine devices. A scheme should be judged at the setting at which people could use it, e.g.\ where 80\% of genuine pairs are accepted, as in \cref{fig:tolerance}.
+
+\runin{Test what the scheme accepts, after errors are forgiven} The surprisal check approved office sessions that a string of zeros could open, because it also counted the bits that the scheme later forgave. A list of common strings avoids this, since it applies the scheme's own rule. The share of sessions that it refuses also tells the designer whether the fingerprint is long enough.
+
+\runin{Limit the number of sessions} A PAKE restricts an attacker to one guess per session, and BANDANA's designers relied on this when they shortened the fingerprint~\cite{jagger}. If one guess in nine is right, a device must also limit how many sessions may fail in an hour, albeit at a cost to genuine users, whose sessions often fail too (\cref{fig:guesses}).
+
+\runin{Use a signal that only the two devices can sense} Sessions of three times the length reduced the acceptance of the following car to at most 0.1\% with four signals, but still admitted a passenger's phone in over 70\%. An attacker who shares the whole context cannot be excluded by more of the same context. If such attackers matter, the scheme needs a signal that requires contact between the two devices, or a confirmation by the user.
+
+\subsection{Limitations}
+\runin{We attacked fingerprints rather than live devices} We counted how often a scheme's rule accepts the string, and did not run a pairing between two phones. For the light scheme, we counted single sessions rather than the sequence of sessions after which a device is trusted.
+
+\runin{Three schemes are our implementations} The gait, heartbeat and light fingerprints come from our own code, and the papers leave some choices open. We tested those that we expected to matter (\cref{sec:heart} and Appendix~\ref{app:schemes}). The original code may give other rates.
+
+\runin{The recordings come from other studies} The heartbeats were recorded with electrocardiograms rather than by a pacemaker, and the gait data cover 15 people. Each car dataset comes from a single pair of cars, and the office data from November and December, when daylight changes less than in the summer of the original study. Our intervals reflect the variation within each dataset, and the rates will differ for other people and places.
+
+\runin{A better guess may exist} We tried recorded fingerprints and simple patterns. An attacker with more data, or who knows the time of day or the habits of the victim, could do better. Our rates are thus lower bounds on the risk in these recordings.
+
+\subsection{Ethical considerations}
+All of the data are public, were collected by their original authors, and contain sensor readings and physiological signals without names. The attacks concern research prototypes, and we are not aware of a deployed product that is affected. \todo{DETAIL: whether and when the results were shared with the authors of FastZIP, BANDANA, H2H and the light and noise scheme}
+
+% ----------------------------------------------------------------------------
+\section{Conclusion}
+\label{sec:conclusion}
+This paper showed that pairing schemes based on sensor context can be opened with one string that is prepared in advance, without any knowledge of the victim. The schemes forgive errors because sensors are noisy, and a string that is close to many fingerprints is then as good as the right one. One string per scheme opened 11.7\% of sessions with a 32-bit gait fingerprint, 94\% with office light, 4.3\% with air pressure in a car and 0.41\% with heartbeats. Randomness tests, surprisal and min-entropy did not reveal this, because they do not consider which errors a scheme forgives. A device can refuse fingerprints that are close to a common string, which protected heartbeats and air pressure but would reject 89\% of sessions with the short gait fingerprint. This does not stop an attacker who shares part of the context, such as a following car. Two questions remain open, i.e.\ whether these rates hold for live devices, and whether a scheme can be designed for a nearby attacker from the outset.

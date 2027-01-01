@@ -1,0 +1,33 @@
+\begin{table*}[t]
+\centering
+\caption{Results for every setting. \emph{Random bits}: $\log_2$ of the probability that a guess succeeds if every bit is a fair coin toss. \emph{Min-entropy}: NIST estimate per fingerprint bit, and for the whole string. \emph{Fixed guess}: share of sessions that accept it, with their number in parentheses. \emph{Replay}: share that accept the fingerprint of a random session from the recordings on which the guess was chosen. \emph{Repaired}: with the first repair of~\cite{bruesch20}. \emph{Check}: sessions that pass the surprisal check of~\cite{miettinen14}, without a margin and, for the stricter one, with a margin of 20\,bits. H2H weighs errors by position and has no single tolerance. Its paper gives a false-match probability of $2.7\times10^{-9}$ ($2^{-28.5}$).}
+\label{tab:guess}
+\footnotesize\setlength{\tabcolsep}{3.2pt}
+\begin{tabular}{@{}llrrrrrrrrrr@{}}
+\toprule
+ & & & & Random bits & \multicolumn{2}{c}{Min-entropy (bits)} & & \multicolumn{4}{c}{Accepted (\%)} \\ \cmidrule(lr){6-7}\cmidrule(l){9-12}
+Context & Variant & Bits & Errors & ($\log_2$) & Per bit & String & Sessions & Fixed guess & 95\% interval & Replay & Genuine \\ \midrule
+Car motion~\cite{fastzip} & Pressure & 60 & 4 & $-41.0$ & 0.045 & 2.7 & 1{,}388 & 4.3 (60) & 2.6--6.4 & 0.19 & 52 \\
+ & Turns (yaw rate) & 64 & 4 & $-44.6$ & 0.047 & 3.0 & 1{,}842 & 0 (0) & -- & 0 & 81 \\
+ & Horizontal accel. & 120 & 30 & $-25.7$ & 0.23 & 27.3 & 2{,}140 & 0.093 (2) & 0--0.24 & 0.0023 & 78 \\
+ & Vertical accel. & 144 & 42 & $-21.6$ & 0.42 & 60.7 & 1{,}321 & 0 (0) & -- & 0 & 62 \\
+ & Four signals combined & 152 & 30 & $-46.3$ & 0.32 & 49.2 & 1{,}326 & 0 (0) & -- & 0 & 76 \\
+\addlinespace[2pt]
+Gait~\cite{bandana} & 32-bit version & 32 & 8 & $-8.2$ & 0.22 & 7.0 & 4{,}802 & 11.7 (561) & 10.7--12.8 & 3.4 & 78 \\
+ & 32-bit, repaired & 32 & 8 & $-8.2$ & 0.26 & 8.3 & 2{,}373 & 4.8 (114) & 3.3--6.4 & 0.94 & 84 \\
+ & 128-bit version & 128 & 25 & $-39.9$ & 0.2 & 25.6 & 1{,}169 & 2.0 (23) & 0.26--3.9 & 0.0036 & 74 \\
+\addlinespace[2pt]
+Heartbeats~\cite{h2h} & 15 intervals & 60 & -- & $-28.6$ & 0.34 & 20.5 & 26{,}200 & 0.41 (107) & 0.15--0.76 & 0.017 & 89 \\
+\addlinespace[2pt]
+Sound~\cite{schurmann13} & 70\% equal, 10\,s & 496 & 148 & $-63.7$ & 0.29 & 146.0 & 12{,}744 & 0 (0) & -- & 0.0003 & 1 \\
+ & 60\% equal, 10\,s & 496 & 198 & $-17.9$ & 0.29 & 146.0 & 12{,}744 & 1.4 (182) & 0.80--2.2 & 0.054 & 31 \\
+\addlinespace[2pt]
+Noise level~\cite{miettinen14} & in a car & 60 & 6 & $-34.3$ & 0.031 & 1.9 & 420 & 0 (0) & -- & 0 & 14 \\
+\addlinespace[2pt]
+Light level~\cite{miettinen14} & all week & 60 & 6 & $-34.3$ & 0.0021 & 0.1 & 2{,}084 & 93.9 (1{,}956) & 92.4--95.2 & 87.2 & 91 \\
+ & weekdays, 8 to 18\,h & 60 & 6 & $-34.3$ & 0.0021 & 0.1 & 479 & 79.1 (379) & 73.8--83.8 & 72.2 & 70 \\
+ & passes the check & 60 & 6 & $-34.3$ & 0.0021 & 0.1 & 609 & 79.0 (481) & 75.0--82.9 & 71.5 & 77 \\
+ & passes the stricter check & 60 & 6 & $-34.3$ & 0.0021 & 0.1 & 180 & 28.9 (52) & 21.8--36.6 & 23.8 & 40 \\
+\bottomrule
+\end{tabular}
+\end{table*}

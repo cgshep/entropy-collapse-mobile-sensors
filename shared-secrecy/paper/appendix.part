@@ -1,0 +1,21 @@
+\appendices
+\section{Details of the Schemes and Measurements}
+\label{app:schemes}
+\runin{Gait} BANDANA uses an orientation filter with gyroscope input to find the vertical axis. We take gravity to be the acceleration below 0.3\,Hz instead, and remove one constant clock offset per phone. With the original type of filter, the fixed guess opens 11.9\% of sessions for the short fingerprint (11.7\% with ours) and 0.94\% for the long one (2.0\%), but genuine devices agree less often. We also cut both phones' recordings into step cycles at the same instants. If each phone finds its own cycles, the guess opens 10.9\% and 2.4\% of sessions, but only 0.5\% of genuine pairs are accepted with the long fingerprint. Our choices thus favour genuine pairs. The rates for genuine pairs in \cref{fig:guesses} are for phones on the head, chest, upper arm and waist. Over all seven positions in the dataset, they are 55\% and 38\%. The guess is chosen on 12 people and tested on the other three, five times. The repairs of \cref{sec:gait} are those of Br\"usch et al.~\cite[\S6.3]{bruesch20}.
+
+\runin{Heartbeats} An interval is divided into steps of 9\,ms, and the lowest four of eight Gray-coded bits are kept. The scheme accepts a fingerprint by a likelihood-ratio (Neyman--Pearson) test, in which an error in a reliable bit weighs more. Its threshold rejects one genuine pair in $10^4$ under the error rates in the paper. We use the annotated beats of the MIT-BIH arrhythmia database~\cite{mitbih} and of 40 healthy volunteers at rest~\cite{fantasia}. Genuine pairs are the two leads of one electrocardiogram. The guess is chosen and tested on different recordings, in five folds.
+
+\runin{Light and noise} A bit is 1 if the level changed by more than 10\% and by more than 10\,lux for light. The paper does not give thresholds, and these are the ones used by Fomichev et al.~\cite{perils}. The length of 60\,bits and the six errors follow the example in the paper. Noise uses a snapshot every 5\,s. The probability of each bit, for the surprisal check, is estimated per sensor and hour from the other days of the week. With sessions of 12\,h or snapshots every 30\,s, the zeros open 74--75\% of the sessions that pass the check with a margin of 20\,bits, compared with 28.9\% in the setting that we report. The guess is chosen in two offices and one half of the week, and tested in the third office and the other half. For the cars, it is chosen in one car and half of the drive, and tested in the other.
+
+\runin{Sound} The fingerprints describe whether the energy rises or falls between neighbouring moments and frequency bands. The scheme requires 70\% of bits to agree. The split is the same as for noise.
+
+\runin{Car motion} Each 10\,s chunk yields 24\,bits each from vertical and horizontal acceleration and 16\,bits from the rate of turning, and each 20\,s chunk yields 12\,bits from pressure. Chunks without enough activity are skipped. Two fingerprints match if 70.8\%, 75\%, 93.7\% and 91.7\% of their bits agree respectively, or 80.2\% when all four are combined. We join consecutive chunks until a session has the length that the paper requires. The guess is chosen on one of experiments 3 and 5 of the FastZIP recordings (3.3 and 1.8\,h) and tested on the other. A genuine device is another phone in the same car. In the FastZIP evaluation, each pair of chunks is first aligned by comparing the two signals, which two real devices could not do without revealing them. We omit this step.
+
+\runin{Min-entropy} We use the NIST tool for data that are not independent and identically distributed~\cite{nist90b}, which reports the lowest of ten estimates. The standard asks for $10^6$ consecutive bits. The heartbeat and sound fingerprints provide this number, and the others between $2.5\times10^4$ and $4.3\times10^5$. With the FastZIP authors' code, we obtain 0.42, 0.23, 0.047 and 0.045\,bits per bit for the four signals. The published values are 0.43, 0.19 and below 0.05 for the last two.
+
+\section{Full Results}
+\label{app:full}
+\Cref{tab:guess} gives the results for every setting, and \cref{tab:sessions} those for FastZIP by experiment.
+
+\input{tab_guess.tex}
+\input{tab_sessions.tex}

@@ -1,0 +1,23 @@
+% ----------------------------------------------------------------------------
+\section{The Attack and How We Measured It}
+\label{sec:method}
+
+\subsection{Attacker}
+\label{sec:model}
+The attacker, $E$, wants $A$ to accept it in place of $B$. If it succeeds, $A$ shares a key with $E$ and might send it the wearer's data or, in the case of a pacemaker, allow it to change the settings. $E$ is within radio range, knows how the scheme works, and has recordings of other people or places. It has one guess per session. It does not see, hear or otherwise sense the victim, and may not even know who the victim is. We consider schemes in which the context is the only protection, i.e.\ there is no PIN or earlier key, and $E$ has not tampered with either device. \Cref{sec:observer} considers attackers who are close enough to sense part of the context.
+
+\subsection{Choosing the fixed guess}
+\label{sec:choose}
+We split the recordings into two parts that share no person, car journey or office. On the first part, we try a large number of candidates and keep the one that the most sessions accept. The candidates are fingerprints from that part, together with simple repeating patterns such as 0101. The chosen string is then submitted to every session in the second part, and we count how many accept it. The parts are swapped until every session has been tested once, always with a string that was chosen without it.
+
+Two contexts need more candidates. In a car, a session consists of several chunks of 10\,s or 20\,s, and so we also try combinations of the most common chunks. For gait, we add alternating patterns with one irregularity, for a reason that \cref{sec:gait} explains.
+
+\subsection{Schemes and recordings}
+\label{sec:schemes}
+Each scheme is attacked at the length and error tolerance that its paper gives (\cref{tab:schemes}). For FastZIP, we ran the code that its authors released~\cite{fastzipcode}. For sound and noise, we use the fingerprints that Fomichev et al.~\cite{perils} released with their study. We implemented the gait, heartbeat and light schemes from their papers, since no fingerprints were available. Appendix~\ref{app:schemes} describes the choices that the papers leave open, and how the results change with them.
+
+\subsection{What we report}
+\label{sec:measure}
+We report the share of sessions that accept the fixed guess, and beside it, the share in which two \emph{genuine} devices accept one another. The second figure matters because a scheme that rejects everyone is secure but useless. We also give the rate for random bits, since most of the original papers assume it.
+
+Sessions from one person or journey resemble each other. The 95\% intervals therefore come from resampling whole people, recordings, sensors or 5-minute stretches of driving rather than single sessions. Where no session accepts the guess, the true rate may still be above zero. For $n$ independent sessions without a success, it is below about $3/n$ with 95\% confidence, and we mark this limit in the figures.

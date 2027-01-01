@@ -1,0 +1,22 @@
+% ----------------------------------------------------------------------------
+\section{Introduction}
+\label{sec:intro}
+
+\IEEEPARstart{T}{wo} phones carried by the same person feel the same steps. BANDANA~\cite{bandana} uses this to pair them without a PIN or password. Each phone turns its motion into a string of bits, and the phones trust one another if the two strings agree. Other schemes do the same with the motion of a car~\cite{fastzip}, the heartbeat of a patient with a pacemaker~\cite{h2h}, ambient sound~\cite{schurmann13}, or the light and noise in a room~\cite{miettinen14}. In this paper, what the sensors record is the \emph{context}, the string of bits is a \emph{fingerprint}, and one attempt to pair is a \emph{session}. Such schemes suit devices that have no screen or keyboard. They all rest on the premise that an attacker elsewhere cannot know what the sensors recorded.
+
+No two sensors record exactly the same signal, however, and so every scheme forgives some errors. The shorter version of BANDANA accepts a fingerprint of 32\,bits if up to eight of them are wrong. An attacker therefore does not need the right string. A string that is close to many right ones is enough, and it can be prepared before the victim is known. \Cref{fig:attack} shows this on a real recording, in which a string chosen on other people is accepted in the same way as the victim's second phone.
+
+Designers do check that fingerprints are hard to guess, either with statistical tests for randomness or by estimating their \emph{min-entropy}, which describes how likely the most common string is. Both concern a guess that is exactly right, whereas the schemes accept any string that is close. The designers of two schemes saw the danger. Br\"usch et al.~\cite{bruesch20} noted that patterns in BANDANA's fingerprints could help an attacker, and Miettinen et al.~\cite{miettinen14} added a check against easy guesses at night. Neither study measured how often a guess succeeds.
+
+In this paper, we measure it for five published schemes, using public recordings of walkers, cars, offices and heartbeats. For each scheme, we choose the one string that opens the most sessions in one part of the recordings, and submit it to every session in the rest, i.e.\ to other people, another car or another office. We call this string the \emph{fixed guess}. It opens 11.7\% of sessions with BANDANA's shorter fingerprint, or about one in nine, where the published analysis gives one in 286. With office light, it opens 94\%. For air pressure in a car, BANDANA's longer fingerprint and heartbeats, the rates are 4.3\%, 2.0\% and 0.41\%. Fingerprints of sound and noise resisted the guess at their published settings, but these settings also reject at least 86\% of genuine devices (\cref{sec:guess}).
+
+Min-entropy did not predict which schemes would fail (\cref{sec:mismatch}). We therefore test a defence that a device can apply by itself (\cref{sec:refuse}). Before it uses a fingerprint, the device checks whether any string on a list of common guesses would open it, and if so, waits for the next one. Websites treat common passwords in the same way. With 100 entries, the best remaining guess for heartbeats opens 0.02\% of sessions, while 6.4\% are refused. The shorter gait fingerprint cannot be repaired in this way, since 89\% of sessions would have to be refused. Nor does the list stop an attacker who is near the victim, e.g.\ in a car that follows (\cref{sec:observer}).
+
+The consequence for designers is that a scheme should report how often its best single guess is accepted, with the error tolerance that will be deployed. The recordings that designers already collect suffice to measure this. Our code and derived results are released publicly.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/attack.pdf}
+\caption{A string prepared in advance can pass for the victim's second phone. This is a real session of BANDANA's shorter version, which uses 12 step cycles, the first three of which are on the left. The attacker's string was chosen on other people, without any recording of this walker. The right panel gives the result for all 4{,}802 sessions.}
+\label{fig:attack}
+\end{figure*}
