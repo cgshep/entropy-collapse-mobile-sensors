@@ -29,6 +29,8 @@ python blocklist.py CTX_DATA_DIR AFP.pkl                               # results
 
 `cross_scheme.py` joins these results with the FastZIP sessions for the paper's main table and figure.
 
+`live/` is an Android app that runs the gait and light attacks in pairings between two phones, with its analysis.
+
 ## FastZIP and NFC
 
 Raw data are not included. The scripts read three public datasets:
