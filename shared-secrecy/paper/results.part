@@ -1,130 +1,111 @@
 % ----------------------------------------------------------------------------
-\section{One Fixed Guess}
+\section{How Often One String Works}
 \label{sec:guess}
 
 \begin{figure*}[t]
 \centering
 \includegraphics[width=\textwidth]{figures/guesses.pdf}
-\caption{Neither uniform bits nor min-entropy indicates how often one fixed string is accepted. For each scheme, the figure shows the probability that a session accepts a guess at uniformly random bits, the probability of guessing its fingerprint exactly if the min-entropy estimate holds, the measured rate for the best fixed string, and the rate for genuine devices. Bars are 95\% intervals; arrows mark rates that may be lower. Horizontal acceleration is in \cref{tab:guess} only.}
+\caption{One string, prepared in advance, opens many sessions in four of the five schemes. On a logarithmic axis, orange squares show the share of sessions that accept the fixed guess, and blue circles the share in which genuine devices accept one another. A scheme should have its circle on the far right and its square off the scale on the left. The columns on the right give the rate for random bits and our counts.}
 \label{fig:guesses}
 \end{figure*}
 
-\input{tab_guess.tex}
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/patterns.pdf}
+\caption{Real fingerprints share patterns that random bits do not. Each panel shows 50 sessions drawn at random, one per row, with black for 1 and white for 0. Grey positions are discarded by the gait scheme. The framed strip at the top is the fixed guess, and the sessions are sorted by how closely they match it. Orange bars mark the rows that accept it, and the share below each panel refers to all sessions.}
+\label{fig:patterns}
+\end{figure*}
 
-\Cref{fig:guesses,tab:guess} give the results. One string is accepted in at least 0.4\% of sessions for gait, heartbeats, air pressure and light, and in none for sound and noise at the published tolerances. We take the contexts in turn, since the reason for the outcome differs.
+\Cref{fig:guesses} gives the results for all five schemes, and \cref{fig:patterns} shows what their fingerprints look like. Three causes recur in this section. A scheme may forgive so many errors that one string covers a large share of all possible fingerprints. The processing may impose a pattern, such as the stripes for gait. Lastly, the context itself may be still, e.g.\ an office in which the light does not change for hours.
 
 \subsection{Gait}
 \label{sec:gait}
-The 32-bit fingerprint accepts the string in 561 of 4{,}802 sessions (11.7\%, 95\% interval 10.7--12.8\%), 33 times the 0.35\% that follows from uniform bits, and all 15 people accept it. The string alternates between 1 and 0, as in 1010, but slips by half a period after 29 of the 48\,bits. Br\"usch et al.\ explain why alternation is frequent, i.e.\ a step that falls slightly early or late raises the acceleration in one quarter of the cycle and lowers it in the next. The slip follows from the design of the scheme. Each bit compares a cycle with the mean of the same 12 cycles, and so no quarter can lie above the mean in all of them. A string that repeats 1010 throughout opens only 1.1\% of sessions, whereas a slip after any of the 11th to 42nd bits opens more than 5\%.
+The shorter gait fingerprint accepts the fixed guess in 561 of 4{,}802 sessions. This is 11.7\% (95\% interval 10.7--12.8\%), or 33 times the rate for random bits, and every one of the 15 people in the recordings is affected. A session takes about 14\,s. An attacker who submits the string in every session would thus need nine of them on average, i.e.\ about two minutes of the victim's walking.
 
-A PAKE allows one guess per session, and a session lasts 12 cycles, or about 14\,s. An attacker who submits this string whenever two devices pair would thus expect to succeed within nine sessions, i.e.\ after about two minutes of walking.
+The guess alternates between 1 and 0. Br\"usch et al.~\cite{bruesch20} explain why walking favours this pattern. If a step falls slightly early or late, the acceleration rises above the average in one quarter of the cycle and falls below it in the next. The guess also contains one irregularity, i.e.\ after 29 of the 48\,bits, one value repeats and the alternation continues the other way round. This is a consequence of the averaging. Each quarter is compared with its own average over the same 12 cycles, and a value cannot lie above its average in all of them. A string that alternates without a break opens only 1.1\% of sessions, while a break after any of the 11th to 42nd bits opens more than 5\%.
 
-Br\"usch et al.\ propose two repairs. If each pair of bits is mapped to one, which doubles the walking time, the best string is accepted in 4.8\% of sessions, still 14 times the rate for uniform bits. The other repair scales the mean and the current cycle to the same amplitude before they are compared. In our implementation, which scales both to unit variance, the rate rises to 33\%.
+Br\"usch et al.\ propose two repairs. The first turns each pair of bits into one, which doubles the time that the user must walk and still leaves a string that opens 4.8\% of sessions. The second rescales each cycle before it is compared with the average, and in our implementation this raises the rate to 33\%.
 
-The 128-bit version is more resistant, but accepts a string of the same kind in 23 of 1{,}169 sessions (2.0\%, interval 0.26--3.9\%), where uniform bits would give $2^{-40}$. These sessions come from five of the 15 people. BANDANA requires up to 96\,s of walking for this fingerprint. The shorter one was introduced because a PAKE prevents offline guessing, but the PAKE cannot make up for a guess that succeeds online.
+The longer version of the fingerprint has 128\,bits and forgives 25 errors. It accepts a similar alternating string in 23 of 1{,}169 sessions, or 2.0\% (interval 0.26--3.9\%), where random bits would give one in $10^{12}$. The successes come from five of the 15 people, and so the risk depends on how a person walks. The 32-bit version was introduced because a PAKE limits the attacker to one guess per session~\cite{jagger}, but this limit gives little protection if one guess in nine is right.
 
 \subsection{Heartbeats}
 \label{sec:heart}
-H2H's paper derives a false-positive rate of $2.7\times10^{-9}$ from bits that pass eight NIST tests. A string that repeats the same four bits for all 15 intervals is accepted in 107 of 26{,}200 sessions (0.41\%, interval 0.15--0.76\%), i.e.\ over a million times more often. The successes come from 17 of the 88 recordings, and one volunteer accounts for 33 of them. In the sessions that accept the string, the standard deviation of the 15 intervals has a median of 12\,ms, against 37\,ms in the others. A quantiser with a step of 9\,ms maps such steady beats to the same few values. The test then credits the attacker with 60 independent agreements, although there are only a few.
+In H2H~\cite{h2h}, a pacemaker accepts a doctor's programming device only if both observe the same heartbeats, for which the device must touch the patient. The time between two beats varies from beat to beat, and its last four bits appear random. A session uses 15 such intervals. The paper reports that the bits pass eight randomness tests and computes that a false match occurs with a probability of $2.7\times10^{-9}$. We find one string that is accepted in 107 of 26{,}200 sessions, or 0.41\% (interval 0.15--0.76\%), which is over a million times more often.
 
-The size of the effect depends on the quantiser, which the paper does not specify. The rate is 0.28\% with a step of 8\,ms and 1.1\% with 10\,ms. If the intervals are first normalised by the mean and standard deviation of the whole recording it is 0.22\%, and 0.019\% if by those of the last 60 beats. Even the lowest of these rates is over $10^4$ times the published one. A design that normalises by recent beats is the best of those that we tried, and only 5 of 25{,}848 sessions accepted its string.
+The successes come from 17 of the 88 recordings, and 33 of them from one volunteer. What they share is a steady heartbeat. In the sessions that accept the guess, the standard deviation of the 15 intervals has a median of 12\,ms, compared with 37\,ms in the sessions that reject it. When such intervals are rounded to steps of 9\,ms, they fall on the same few values, and the same four bits occur again and again (\cref{fig:patterns}). The scheme counts 60 matching bits as 60 independent pieces of evidence, although there are only a few.
 
-\subsection{Light and noise levels}
+The paper does not state the size of the step, and we chose 9\,ms because it agrees best with the statistics in the paper. Steps of 8\,ms and 10\,ms give rates of 0.28\% and 1.1\%. The most resistant design that we tried scales each interval by the average and spread of the last 60 beats. At 0.019\%, its rate is still over $10^4$ times the published value.
+
+\subsection{Office light}
 \label{sec:light}
-An office often keeps the same light for hours. The string of 60 zeros, i.e.\ no change, is accepted in 1{,}956 of 2{,}084 two-hour sessions (93.9\%). Miettinen et al.\ foresaw this guess for quiet nights, and evaluated their scheme between 8\,am and 6\,pm. On weekdays between these hours, the string is still accepted in 379 of 479 sessions (79.1\%). These recordings are from November and December, whereas theirs are from summer, when daylight has more influence. Their safeguard uses the \emph{surprisal} of a fingerprint, i.e.\ $-\log_2$ of the probability of its bits at that time of day, and accepts a session only if the surprisal exceeds the number of tolerated errors, $t$, by a margin. We estimate the probabilities for each sensor and hour from the other days of the week. With no margin, the safeguard discards 71\% of sessions, but the string is accepted in 79.0\% of those that remain. With a margin of 20\,bits, which should limit a guess to $2^{-20}$, 9\% of sessions remain and the string is accepted in 28.9\% of them. This is the best case that we found: with sessions of 12\,h or snapshots of 30\,s, the string is accepted in 74--75\% of the sessions that satisfy the same margin.
+Miettinen et al.~\cite{miettinen14} pair devices that stay in the same room. In the setting that we use, a device writes a 1 every two minutes if the light has changed noticeably and a 0 if it has not, so that 60\,bits cover two hours. Offices often keep the same light for much longer. The fixed guess is 60 zeros, i.e.\ nothing changed, and 1{,}956 of 2{,}084 sessions accept it (93.9\%). Between 8\,am and 6\,pm on weekdays, 379 of 479 sessions still do (79.1\%).
 
-The safeguard fails because it measures the surprisal before error correction. In the sessions that pass it without a margin and accept the string, a median of two bits are set. Each contributes five bits of surprisal on average, which suffices to exceed the threshold of six, but the commitment then forgives exactly those bits. A rare event in a predictable hour makes a fingerprint surprising without making it hard to guess.
+The scheme trusts a device only after it has succeeded in several sessions, and more often than any rival that claims the same identity. This does not help here, since the zeros succeed as often as a genuine device. Over the whole week, they open 94\% of sessions and a genuine device 91\%. During working hours, the values are 79\% and 70\%.
 
-Noise levels in a moving car show the opposite. The 420 sessions accept neither the string nor any replay, at least in the three hours that are available. Six errors are too few for the sensors, however, and 86\% of genuine sessions are rejected.
+Miettinen et al.\ foresaw this guess for quiet nights, and added the surprisal check of \cref{sec:rwentropy}. Each bit is worth more the less likely it is at that hour, and a session counts only if the total exceeds the six errors that the scheme forgives, with an optional margin. Without a margin, the check discards 71\% of our sessions, but the zeros open 79.0\% of those that remain. We also tried a stricter check with a margin of 20\,bits, which ought to limit a guess to one in a million. Only 9\% of sessions pass it, and the zeros open 28.9\% of them, compared with 40\% for a genuine device.
 
-\subsection{Sound}
-At the published similarity of 70\%, no string is accepted in 12{,}744 sessions with 10\,s of sound, or in 4{,}248 with 30\,s. Genuine sensors in the same car reach this similarity in 1.1\% and 1.6\% of sessions. If 60\% suffices, the string is accepted in 1.4\% of the 10\,s sessions, where uniform bits would give $2^{-18}$, and genuine sensors in 31\%. With 30\,s of sound, the rates are 0.02\% and 40\%. The 496\,bits are computed from neighbouring frames and frequency bands, and we posit that their correlation leaves far fewer independent bits than the length suggests.
+The check fails because it is applied before errors are forgiven. Suppose that somebody switches the light on and off at an unusual hour. The fingerprint then has two 1s, each worth about five bits, and the total of ten exceeds the threshold of six. However, the scheme forgives six errors, which cover both of the improbable bits, and so it accepts the zeros as before. Two is also the median number of 1s in the sessions of our data that pass the check and accept the guess.
 
 \subsection{Car motion}
 \label{sec:sessions}
-FastZIP's pressure fingerprint accepts the string in 60 of 1{,}388 sessions (4.3\%, interval 2.6--6.4\%), where uniform bits would give $2^{-41}$. The string is five steady climbs in a row. Quantisation around the median turns every steady climb into six zeros followed by six ones, and every steady descent into the reverse. These two of the 4{,}096 possible fingerprints account for about half of all pressure chunks. FastZIP also considers a string with up to twice the permitted errors, which is not accepted but leaks enough for an offline search. The length of 60\,bits is chosen so that uniform bits come this close with a probability below $2^{-20}$, and the string does so in 5.8\% and 7.4\% of sessions in the two experiments. The FastZIP authors advise fusing three or more sensors, so pressure alone is not how the scheme should be deployed. No session accepted the string for yaw rate, vertical acceleration or the fused fingerprint, at 1{,}321 to 1{,}842 sessions each, and 2 of 2{,}140 did for horizontal acceleration.
+\label{sec:fastzip}
+FastZIP~\cite{fastzip} pairs devices in a moving car from four signals, i.e.\ vertical and horizontal acceleration, turns and air pressure. The scheme converts pressure to altitude. Each chunk of 20\,s becomes 12\,bits, and any steady climb gives the same 12, i.e.\ six 0s and then six 1s, however steep the road is. A steady descent gives the reverse. These two patterns, of the 4{,}096 that are possible, account for about half of all chunks in the recordings. The fixed guess is five climbs in a row, and it opens 60 of 1{,}388 sessions (4.3\%, interval 2.6--6.4\%), where random bits would give one in $2\times10^{12}$.
 
-\subsection{Min-entropy and the measured rates}
-\label{sec:mismatch}
-The blue markers in \cref{fig:guesses} show what min-entropy suggests. It overstates the cost of a guess where many errors are forgiven or where a few people are predictable. Heartbeat sessions have 20\,bits, but the string costs the attacker 7.9\,bits. The 128-bit gait fingerprint has 26 against 5.7, and sound at 60\% similarity 146 against 6.1. It understates the cost where the estimators detect regularities that do not help a blind attacker. Noise fingerprints have only 1.9\,bits and those of yaw rate 3.0, i.e.\ an exact guess would succeed in 28\% and 13\% of sessions, yet the string was accepted in none of 420 and 1{,}842. If the sessions were independent, it would cost at least 7 and 9\,bits. A designer who ranked fingerprints by min-entropy would prefer heartbeats and gait to yaw rate, which was the hardest of the three to guess.
+The FastZIP authors advise against relying on one sensor, and our results support them. None of 1{,}326 sessions accepted a fixed guess when all four signals were combined. Of the other three signals on their own, only horizontal acceleration accepted one, in 2 of 2{,}140 sessions (Appendix~\ref{app:full}).
 
-The FastZIP estimates are not at fault. With the authors' code, we obtain 0.42, 0.23, 0.047 and 0.045\,bits per bit for the four signals, against published values of 0.43, 0.19 and below 0.05 for the last two. Deducting two bits per tolerated error, as in~\cite{miettinen18}, corrects the overstatement but leaves nothing: the deduction exceeds the min-entropy of every string in \cref{tab:guess} for which a number of errors is given. The standard argument thus certifies no security for any of these schemes, including those that resist our attack.
-
-\subsection{The price of the tolerance}
+\subsection{Sound and noise levels}
+\label{sec:tolerance}
 \begin{figure}[t]
 \centering
 \includegraphics[width=\columnwidth]{figures/tolerance.pdf}
-\caption{A tolerance that accepts most genuine pairs also accepts the fixed guess. Each line loosens the tolerance of one scheme from left to right, with the guess chosen anew at each point. Markers show the published tolerance; hollow markers are settings at which no session accepted the string.}
+\caption{Settings that admit most genuine devices also admit the fixed guess. Along each line, the scheme forgives more errors from left to right, and the guess is chosen again at each point. Markers show the published settings, and hollow markers those at which no session accepted the guess. At the dotted line, 80\% of genuine pairs are accepted.}
 \label{fig:tolerance}
 \end{figure}
 
-The two fingerprints that resisted the string, for sound and noise levels, also reject at least 86\% of genuine pairs. \Cref{fig:tolerance} shows what happens if the tolerance is raised until they become usable. When 80\% of genuine pairs are accepted, the string is accepted in 28\% of sessions for 10\,s of sound, 7.3\% for 30\,s and 21\% for noise levels. The corresponding values are 16\% and 3.2\% for the two gait fingerprints. None of the five thus combines a genuine rate of 80\% with a blind guess below 3\%. A false-accept rate measured with other devices would not have shown this. With sound at 60\% similarity, a sensor in the other car at the same time is accepted in 0.35\% of sessions, a quarter of the rate for the prepared string.
+No session accepted a fixed guess for the sound scheme (0 of 12{,}744) or for noise levels in a car (0 of 420). However, genuine devices did not fare much better. At the published settings, two sensors in the same car accept one another in only 1.1\% of sessions for sound and 14\% for noise. To find out whether these fingerprints are hard to guess or the settings merely strict, we let the schemes forgive more errors until most genuine devices were accepted.
+
+\Cref{fig:tolerance} shows the result. When 80\% of genuine pairs are accepted, the fixed guess opens 28\% of sessions with 10\,s of sound, 7.3\% with 30\,s of sound and 21\% with noise levels. At the same point, it opens 16\% and 3.2\% of sessions for the two gait fingerprints. We thus found no setting of these five fingerprints that accepts 80\% of genuine pairs and keeps the fixed guess below 3\%.
+
+The usual test of such a scheme would miss this, because it asks how often a device in another place is accepted by accident. If the sound scheme requires only 60\% of bits to agree, a sensor in the other car at the same moment is accepted in 0.35\% of sessions. The prepared string is accepted in 1.4\%, i.e.\ four times as often.
+
+% ----------------------------------------------------------------------------
+\section{Why Min-Entropy Misses the Attack}
+\label{sec:mismatch}
+\input{tab_entropy.tex}
+
+Min-entropy is the most careful of the three arguments in \cref{sec:rwentropy}, since it describes an attacker's best guess. We computed it for every fingerprint with the NIST tool. \Cref{tab:entropy} compares the chance of a correct guess that it implies with the rate that we measured, and the two disagree in both directions.
+
+For heartbeats and gait, min-entropy is too optimistic. A heartbeat fingerprint is estimated at 20\,bits, or one guess in 1.5 million, but one in 245 sessions accepted ours. Part of the difference is due to the errors that are forgiven. The rest is due to differences between people. The tool gives one figure for the whole sequence, which hides the few wearers with a steady heart or a regular walk.
+
+For turns and noise levels in a car, min-entropy is too pessimistic. The bits often stay the same for a long time, for up to 20\,min in the noise recordings, and the tool rightly reports that they are far from random. An attacker elsewhere cannot benefit, however, since it does not know which value is being repeated or when the value changes. The estimate of 3.0\,bits for turns implies that one guess in eight is right, but none of 1{,}842 sessions accepted ours.
+
+A designer who ranked these fingerprints by min-entropy would thus prefer heartbeats and gait to the turns of a car, although the turns were the hardest of the three to guess. A common correction deducts two bits of min-entropy for each error that is forgiven~\cite{miettinen18,dodis08}. This removes the optimism but leaves nothing for any fingerprint in this paper to which it applies, whether or not that fingerprint resisted our attack. We conclude that the success of the best guess has to be measured directly. A low min-entropy is nonetheless a useful warning, and it led the FastZIP authors to the right advice.
 
 % ----------------------------------------------------------------------------
 \section{Refusing Common Fingerprints}
 \label{sec:refuse}
 
-A blind guess succeeds because some fingerprints lie close to a common string, and a device can detect this by itself. Before it uses a fingerprint, $A$ compares it with a list of $K$ guesses, and starts the session again if any of them would be accepted. This is the principle of a password blocklist, and requires no change to the protocol or to $B$. The list need not be secret. We build it greedily from the training data, i.e.\ each entry is the string that opens most of the sessions that earlier entries leave. The attacker knows the list and submits the string that opens most of the training sessions that $A$ would still use.
+The fixed guess succeeds because some fingerprints lie close to a common string. A device can detect this by itself. Before $A$ uses a fingerprint, it tests whether any string on a stored list would open it, and if one would, $A$ discards the fingerprint and waits for the next. The defence changes neither the protocol nor the other device, and the list need not be secret.
+
+We build the list in the same way as the fixed guess. Its first entry is the string that opens the most sessions in the first part of the recordings, the second entry is the string that opens the most of those that are left, and so on. We assume that the attacker has the list as well, and submits the best string that is not on it.
 
 \input{tab_refuse.tex}
 
-\Cref{tab:refuse} shows that the outcome depends on the scheme. For heartbeats, a list of 100 strings refuses 6.4\% of sessions, and the best remaining guess is accepted in 0.020\% of the rest, a reduction by a factor of 20. With 300 strings, the values are 7.6\% and 0.008\%. For pressure, 100 strings refuse 27\% of sessions, and none of the remaining 1{,}010 accepts the next guess. A short list can be worse than none: with one entry, the next string for heartbeats succeeds in 1.8\% of the remaining sessions, because the best string on the training recordings was not the best for the others.
+\Cref{tab:refuse} shows what a list of 100 strings achieves. For heartbeats, the device refuses 6.4\% of sessions, and the success of the best remaining guess falls from 0.41\% to 0.020\%. For air pressure, it refuses 27\%, and none of the other 1{,}010 sessions accepts the next guess. The longer gait fingerprint needs only ten entries, which refuse 2.4\% of sessions and leave none that accept the next guess.
 
-For office light, the single entry of 60 zeros refuses 94\% of sessions, and the 128 that remain accept no further guess. It thus does what the surprisal safeguard was intended to do, and shows its true cost, i.e.\ fewer than one two-hour period in 16 contains enough changes of light. For the 32-bit gait fingerprint, the list does not help. It must refuse 89\% of sessions to bring the next guess to 1.1\%, since a tolerance of eight errors in 32\,bits puts most fingerprints within reach of some common string. The 128-bit version does not have this problem, i.e.\ ten strings refuse 2.4\% of sessions, and none of the remaining 1{,}141 accepts the next guess.
+For office light, a single entry of 60 zeros refuses 94\% of sessions, and no further guess succeeds in the rest. It does what the surprisal check was meant to do and shows what this costs, i.e.\ fewer than one two-hour period in 16 contains enough changes of light. For the shorter gait fingerprint, the list fails. It must refuse 89\% of sessions, and the next guess still opens 1.1\% of the remainder. With a quarter of the bits forgiven, most fingerprints are close to some common string.
+
+A list should not be too short. If it holds only one string for heartbeats, the next guess opens 1.8\% of sessions, which is more than without a list. The string that did best on the first part of the recordings was not the best for the other people, and refusing it points the attacker to a better one.
+
+Longer sessions are an alternative that costs time instead of refusals. The FastZIP authors advise the use of 2.5--3 times as much context. At three times the length, none of 410 pressure sessions accepted the fixed guess. For gait, the longer fingerprint lowers the rate from 11.7\% to 2.0\%, but needs four times as much walking.
 
 % ----------------------------------------------------------------------------
-\section{Attackers Who Observe the Context}
+\section{Nearby Attackers}
 \label{sec:observer}
-\input{tab_sessions.tex}
+\input{tab_nearby.tex}
 
-A list of common strings does not stop an attacker who senses part of the context. The other car in the FastZIP convoy is a natural example. We give it an oracle time shift every 20\,s, estimated from both cars' signals, and \cref{tab:sessions} compares it with the fixed guess. Its string is accepted in 3.6\% and 2.9\% of fused sessions in experiments 5 and 3, none of which accepted the guess, and is close in 88\% and 72\%. For pressure alone, it is accepted in 26\% and 9.1\%. The FastZIP authors test a similar attacker, who is granted the closest match on one sensor among the other car's chunks from the surrounding 90\,s. They report FARs of 0.3--0.9 for individual sensors but close to zero with three or more, and their code gave us at most 0.5\% per chunk with all four. The higher fused rate here is due to the attacker: a match on one sensor does not align the others, whereas a common time shift does. A real attacker would have to find that shift without $A$'s signal. A phone in the cabin needs no such shift, and is accepted in 72\% and 79\% of fused sessions.
+A list of common strings is of no use against an attacker who senses part of the context. \Cref{tab:nearby} shows two examples from the same recordings.
 
-The FastZIP authors advise collecting 2.5--3 times more context because the bits are not uniform. At three times the length, the fixed guess for pressure is close in one of 410 sessions and accepted in none. The following car, however, remains close in 24--57\% of these longer pressure sessions and in 75--93\% of the fused ones, and is accepted in 4.0--18\% and at most 0.1\% respectively. Length adds independent guesses for a blind attacker, but an attacker who observes part of the context gains with every chunk.
+\runin{A car that follows} The FastZIP recordings contain a second car that drives behind the first on the same road. When all four signals are combined, its fingerprint is accepted in 3.3\% of sessions, whereas the fixed guess was never accepted. For pressure alone, it is accepted in 16\%, since both cars climb the same hills. We helped this attacker by correcting the delay between the two cars from both recordings, which a real attacker would have to estimate. The FastZIP authors tested a similar attacker and obtained rates close to zero with three or more sensors. They searched for the best delay on one sensor at a time, whereas a common delay aligns all four. A passenger's phone inside the car needs no such help. FastZIP cannot distinguish it from the owner's second device, and accepts either in 76\% of sessions.
 
-Proximity in space matters less for light. A sensor in a neighbouring office is accepted in 88\% of two-hour sessions without the safeguard, and in 21\% with a margin of 20\,bits. Both are below the rates for the string of zeros. For this scheme, an attacker next door does better by ignoring its own sensor.
-
-% ----------------------------------------------------------------------------
-\section{Offline Guessing of Fuzzy Commitments}
-\label{sec:offline}
-
-Where a scheme uses a fuzzy commitment, $E$ is not limited to one guess. The FastZIP authors rejected commitments for this reason, but their paper gives the fingerprint lengths that one would need for 128-bit security. We attack commitments of that size, built on FastZIP's fingerprints. The attack does not apply to FastZIP itself; it measures what the fuzzy PAKE protects against, and the exposure of a scheme that uses comparable fingerprints without one.
-
-A commitment publishes $c\oplus f$, for a random codeword, $c$, and fingerprint string, $f$, with a hash of the key~\cite{fuzzycommit}. An attacker who guesses a string within the code's error tolerance of $f$ can decode $c$ and confirm it against the hash. The commitments hold 156--228\,bits and tolerate the same share of errors as FastZIP. $E$ builds a list of guesses for each chunk by greedy covering of the training data, assigns each a prior according to how many training fingerprints lie closest to it, and tries combinations in order of decreasing prior. For each of 204--731 test commitments per signal and experiment, we compute the exact number of guesses that this order needs, up to the rounding of the priors, in the manner of password-strength estimators~\cite{dellamico15}.
-
-\begin{figure}[t]
-\centering
-\includegraphics[width=\columnwidth]{figures/cost.pdf}
-\caption{Min-entropy also fails to predict the cost of offline guessing. Each row is one FastZIP signal and experiment, with commitments sized for 128\,bits. The min-entropy of a commitment is its length times our SP~800-90B estimate. Bars span the 10th to 90th percentiles of the number of guesses; arrows mark yaw-rate commitments that our lists never open.}
-\label{fig:cost}
-\end{figure}
-
-\Cref{fig:cost} gives the results, and \cref{tab:fastzip} in the appendix the values. The median cost ranges from $2^{22}$ guesses for pressure to $2^{68}$ for yaw rate, and is $2^{43}$--$2^{46}$ for the fused fingerprint, against a target of $2^{128}$. A vertical-acceleration commitment has 91\,bits of min-entropy, yet the best single guess opens it with an estimated probability of $2^{-22}$--$2^{-19}$, and the median cost is $2^{35}$--$2^{39}$. A yaw-rate commitment has 8\,bits and takes $2^{28}$--$2^{33}$ times as many guesses. Dividing the target by the min-entropy per bit does not correct this. With the published values, vertical acceleration would need 480\,bits, for which our lists need $2^{81}$--$2^{88}$ guesses and guessing uniformly at random only $2^{66}$. A tolerance of 29\% leaves 0.14\,bits of security per bit even if the fingerprint were perfect.
-
-% ----------------------------------------------------------------------------
-\section{NFC Proximity Checks}
-\label{sec:nfc}
-
-\begin{figure}[t]
-\centering
-\includegraphics[width=\columnwidth]{figures/nfc.pdf}
-\caption{Every NFC proximity check accepts most replayed taps. FARs of cross-validated classifiers that accept 95\% of genuine taps (lower is better), for a card trace from another transaction, the single best recorded trace and the relay's remote device. Lines through markers are 95\% intervals over taps. Ticks mark the lowest rate that~\eqref{eq:far} permits, with its 95\% interval in grey.}
-\label{fig:nfc}
-\end{figure}
-
-A proximity check compares recordings directly, without a fingerprint. For each sensor, we trained a gradient-boosted classifier on pairs of terminal and card features, using ten-fold cross-validation over 361--411 transactions and averaging over 20 random assignments of taps to folds. EERs against replayed taps range from 28\% for the magnetometer to 48\% for gravity, where 50\% is a coin toss. They are higher than the 17.9--24.6\% that Markantonakis et al.\ report for combinations of sensors~\cite{markantonakis24}, and we do not claim that our classifiers are the best possible. At a TAR of 95\%, the single recorded trace that performs best on the training folds passes 87\% (light) to 99\% (rotation vector) of test taps (\cref{fig:nfc}). It is the counterpart of the fixed string in \cref{sec:guess}. The relay's remote device passes 64--94\% of the time, within 10 percentage points of a random replay.
-
-These failures are largely due to the sensors. By~\eqref{eq:far}, a check that accepts 95\% of genuine taps must accept at least 34\% of replays if it uses our magnetometer features, and at least 84\% if it uses those of gravity. For gravity, the accelerometer and the gyroscope, the limits are 65--84\%, and at those levels no proximity check on these features can be both usable and secure, however it is trained. A check on the raw traces could improve on these figures only if the traces share more than our features capture. Combining all seven sensors gives an EER of 31\%, which is worse than the magnetometer alone. We attribute this to the 148 taps available for training in each fold.
-
-% ----------------------------------------------------------------------------
-\section{Verifying the Signal Directly}
-\label{sec:verifier}
-
-In a car, unlike an NFC tap, the sensors are not the limit. By the coherence of their recordings, two phones share an estimated 17--29\,bits/s of vertical acceleration, i.e.\ 170--290\,bits in the 10\,s from which FastZIP computes a 24-bit fingerprint. By~\eqref{eq:far}, such a signal would permit a far lower FAR, and so we tested whether a verifier that works on the signal itself can do better.
-
-\runin{Design} Each 10\,s chunk is reduced to its multitaper Fourier coefficients between 0.3 and 45\,Hz, of which every fourth is kept. The verifier uses only the phase difference, $\phi_i$, between $A$'s coefficient $i$ and the claimed one. If the phases of $A$'s coefficients are independent and uniform, then so are the $\phi_i$ for \emph{any} claimed recording; under co-location, they cluster around zero. In each of 20 frequency bands, the verifier computes the von Mises likelihood ratio, $\prod_i e^{\kappa\cos\phi_i}/I_0(\kappa)$, averages it over a prior on $\kappa$ fitted on another experiment, and multiplies the results across bands. If the assumption on the phases holds, a recording chosen without knowledge of the session scores $\gamma$\,bits with probability of at most $2^{-\gamma}$. A common pattern thus earns no credit, which is what the fixed guess exploits in a fingerprint. Five residual time lags of up to 20\,ms are allowed, and engine harmonics are removed.
-
-\runin{Road vibration} At a threshold of 10\,bits, the verifier accepts 92\% and 82\% of genuine chunks of vertical acceleration in experiments 5 and 3. FastZIP's fingerprint accepts 88\% and 82\% if every pair of chunks is first aligned, but over 130 times more replays. Without that alignment, the difference at a similar genuine rate is a factor of over 3{,}000, e.g.\ 3 of 902{,}195 replays against 3.8\%. For this comparison, the fingerprints are from our re-implementation, whose clock alignment the verifier shares (Appendix~\ref{app:checks}). Over six chunks, no replay reaches 20\,bits in 957{,}824 windows, while 98.3\% and 94.3\% of genuine windows exceed 30\,bits.
-
-\runin{Yaw rate} The guarantee fails for yaw rate, where 0.14\% and 0.11\% of replayed chunks exceed 30\,bits, more than $10^5$ times the rate allowed. The independence assumption is at fault. Yaw rate in a car is a sequence of turns, and a transient at time $t_0$ has Fourier phase $-2\pi f t_0$ at every frequency, $f$, so one number determines all of its phases. A replayed chunk whose turn falls within 20\,ms of $A$'s agrees on every coefficient, and the verifier counts this one coincidence as hundreds of independent agreements. It is the same error that H2H's test makes for a steady heartbeat.
-
-\runin{The following car} The guarantee covers a blind attacker. With an oracle time shift, the following car passes 59.7\% (experiment 5) and 21.6\% (experiment 3) of six-chunk windows at 30\,bits. Restricting the verifier to 4--45\,Hz, where the vibrations of the two cars are less similar, lowers this to 16.3\% and 4.0\%, while 95.1\% and 87.9\% of genuine windows still pass. A verifier that modelled what the road imparts to both cars could discount it, which we defer to future work.
+\runin{An office next door} A light sensor in a neighbouring office is accepted in 88\% of two-hour sessions, and in 21\% of those that pass the stricter check. The string of zeros does better in both cases. An attacker next door would thus gain by ignoring its own sensor.

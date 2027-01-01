@@ -1,0 +1,18 @@
+\begin{table}[t]
+\centering
+\caption{Min-entropy does not indicate how often the fixed guess succeeds. It is too optimistic for the fingerprints in the upper part and too pessimistic for those in the lower part. \emph{Implied}: chance that one guess is exactly right if the estimate holds. \emph{Measured}: sessions that accepted the fixed guess.}
+\label{tab:entropy}
+\footnotesize\setlength{\tabcolsep}{5pt}
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Fingerprint & Min-entropy & Implied & Measured \\ \midrule
+Gait, 128 bits & 25.6\,bits & 1 in 52 million & 1 in 51 \\
+Heartbeats & 20.5\,bits & 1 in 1.5 million & 1 in 245 \\
+Gait, 32 bits & 7.0\,bits & 1 in 126 & 1 in 8.6 \\
+\addlinespace[3pt]
+Car, air pressure & 2.7\,bits & 1 in 6.5 & 1 in 23 \\
+Car, turns & 3.0\,bits & 1 in 8.1 & 0 of 1{,}842 \\
+Car, noise level & 1.9\,bits & 1 in 3.6 & 0 of 420 \\
+\bottomrule
+\end{tabular}
+\end{table}

@@ -1,42 +1,23 @@
 % ----------------------------------------------------------------------------
-\section{Experimental Method}
+\section{The Attack and How We Measured It}
 \label{sec:method}
 
-\subsection{Scenario and attackers}
+\subsection{Attacker}
 \label{sec:model}
-Two devices, $A$ and $B$, share no key and have never communicated. During a session, both record their context and derive a key or a decision from it. In our running example, $A$ and $B$ are phones in the same moving car. For a heartbeat scheme, $A$ is a pacemaker and $B$ is the programmer held against the patient's skin. An adversary, $E$, knows the scheme and holds recordings of its own. We consider schemes in which context alone distinguishes $B$ from any other device, i.e.\ there is no PIN, certificate, pre-shared key or comparison by the user. An adversary who tampers with the sensors or software of $A$ or $B$ is out of scope.
+The attacker, $E$, wants $A$ to accept it in place of $B$. If it succeeds, $A$ shares a key with $E$ and might send it the wearer's data or, in the case of a pacemaker, allow it to change the settings. $E$ is within radio range, knows how the scheme works, and has recordings of other people or places. It has one guess per session. It does not see, hear or otherwise sense the victim, and may not even know who the victim is. We consider schemes in which the context is the only protection, i.e.\ there is no PIN or earlier key, and $E$ has not tampered with either device. \Cref{sec:observer} considers attackers who are close enough to sense part of the context.
 
-Our main attacker, the \emph{best guess}, submits the one string that succeeds most often on its training data, and submits the same string to every session. A \emph{replay} attacker submits a random session from that data. Both are blind, i.e.\ they know nothing of the session under attack. Three further attackers observe part of the context at the same time: a \emph{following car}, a sensor in a \emph{neighbouring} office, and the \emph{remote device} of an NFC relay. An \emph{offline guesser} observes a fuzzy commitment and tests candidates on its own hardware.
+\subsection{Choosing the fixed guess}
+\label{sec:choose}
+We split the recordings into two parts that share no person, car journey or office. On the first part, we try a large number of candidates and keep the one that the most sessions accept. The candidates are fingerprints from that part, together with simple repeating patterns such as 0101. The chosen string is then submitted to every session in the second part, and we count how many accept it. The parts are swapped until every session has been tested once, always with a string that was chosen without it.
+
+Two contexts need more candidates. In a car, a session consists of several chunks of 10\,s or 20\,s, and so we also try combinations of the most common chunks. For gait, we add alternating patterns with one irregularity, for a reason that \cref{sec:gait} explains.
 
 \subsection{Schemes and recordings}
 \label{sec:schemes}
-\label{sec:datasets}
-\runin{Car motion} We compute FastZIP's fingerprints with its authors' public code~\cite{fastzipcode} (commit \texttt{dd572a6}), and change only the paths to the data. Each 10\,s chunk yields 24\,bits each from vertical and horizontal acceleration and 16\,bits from yaw rate, and each 20\,s chunk of barometric altitude yields 12\,bits. A chunk is used only if it passes an activity test. Two fingerprints match if they agree in at least 70.8\%, 75\%, 93.7\% and 91.7\% of bits respectively, or 80.2\% for the 76-bit concatenation of all four (`fused'). A session concatenates consecutive active chunks of one phone up to the length that the paper requires, i.e.\ 140, 120, 50 and 60\,bits for the four signals and 100\,bits fused, rounded up to whole chunks. We train on one of experiments 3 and 5 of the FastZIP recordings, which contain 3.3 and 1.8\,h of convoy driving, and test on the other. When the authors' code compares co-located phones, it aligns every pair of chunks by cross-correlation, for which a verifier would need both signals. Our attacks and genuine sessions do not use this step.
+Each scheme is attacked at the length and error tolerance that its paper gives (\cref{tab:schemes}). For FastZIP, we ran the code that its authors released~\cite{fastzipcode}. For sound and noise, we use the fingerprints that Fomichev et al.~\cite{perils} released with their study. We implemented the gait, heartbeat and light schemes from their papers, since no fingerprints were available. Appendix~\ref{app:schemes} describes the choices that the papers leave open, and how the results change with them.
 
-\label{sec:fastzip}
-\runin{Gait} BANDANA takes four bits from each gait cycle, i.e.\ whether the vertical acceleration in each quarter lies above or below the wearer's mean cycle. Of 192\,bits, it keeps the 128 most reliable and tolerates 25 errors; a later version~\cite{jagger} keeps 32 of 48\,bits, i.e.\ 12 cycles, and tolerates eight, as described by Br\"usch et al.~\cite{bruesch20}. The positions of the retained bits are public. We implement both versions from the papers and use the ten-minute walks of the RealWorld dataset~\cite{realworld}, after removing one constant clock offset per phone. The guess is chosen on 12 people and tested on the other three, in five folds. Appendix~\ref{app:checks} describes two choices that favour genuine pairs.
-
-\runin{Heartbeats} H2H quantises the interval between successive heartbeats to eight Gray-coded bits and keeps the lowest four. For 15 intervals, a Neyman--Pearson test weighs each error by how reliable its bit position is, with a threshold set for a false-negative rate of $10^{-4}$. The paper does not state the quantiser's step. We use 9\,ms, for which the entropies of the eight bits come closest to those in the paper's Table~2, and report other quantisers in \cref{sec:heart}. We use the annotated beats of the MIT-BIH arrhythmia database~\cite{mitbih} and of 40 healthy volunteers at rest~\cite{fantasia}, in five folds by recording.
-
-\runin{Sound} Sch\"urmann and Sigg derive bits from changes in energy between neighbouring time frames and frequency bands, and accept two fingerprints that agree in at least 70\% of bits. Fomichev et al.~\cite{perils} released 496-bit fingerprints of this scheme for 12 sensors in two cars. The guess is chosen on one car and half of the drive, and tested on the other car and the other half.
-
-\runin{Light and noise} Miettinen et al.\ set a bit if the level changed between two consecutive snapshots by more than a relative and an absolute threshold. We follow the example in their paper, i.e.\ 60\,bits of which six may be wrong. For light, we compute the fingerprints from a week of recordings by 24 sensors in three offices, with 2\,min snapshots, so that a session lasts two hours. The paper gives no thresholds, and we use the 10\% and 10\,lux of Fomichev et al.~\cite{perils}, who released both the recordings and noise fingerprints from cars with 5\,s snapshots. The guess is chosen in two offices and one half of the week, and tested in the third office and the other half.
-
-\runin{NFC taps} The relay dataset from our earlier work~\cite{gurulian17} contains recordings by a terminal phone, a co-located card phone and a remote phone for each transaction. Trailing zero padding is removed. Each trace is summarised by its mean, its log standard deviation and three contrasts between quarter means.
-
-\subsection{Measurements}
+\subsection{What we report}
 \label{sec:measure}
-\runin{Best guess} The candidates are all training strings and strings that repeat a short pattern. For gait, we add alternating strings that slip once by half a period, for the reason given in \cref{sec:gait}. We keep the candidate that most training sessions accept, and count the test sessions that accept it. For FastZIP, whose chunks are longer patterns, the search assembles a string from the chunks that match most often. Intervals are 95\% bootstrap intervals that resample whole people, recordings, sensors, sensor-days or 5-minute blocks of driving, since sessions within one of these are not independent. If no session accepts the string, we state the number of sessions; $n$ independent sessions without a success rule out only rates above about $3/n$ at 95\% confidence.
+We report the share of sessions that accept the fixed guess, and beside it, the share in which two \emph{genuine} devices accept one another. The second figure matters because a scheme that rejects everyone is secure but useless. We also give the rate for random bits, since most of the original papers assume it.
 
-\runin{Min-entropy} We run the reference implementation of the SP~800-90B estimators for data that are not independent and identically distributed~\cite{nist90b} on the fingerprint bits, session after session. The result is the least of ten estimates, in bits of min-entropy per bit. The standard asks for $10^6$ consecutive samples. The heartbeat and sound fingerprints provide this number, and the others between $2.5\times10^4$ and $4.3\times10^5$.
-
-\runin{Genuine devices} We report how often co-located devices are accepted under the same settings. For heartbeats, these are the two leads of one electrocardiogram. For car motion, they are two phones in the same cabin, and so a passenger's phone is accepted equally often.
-
-\subsection{Separating the sensor from the processing}
-\label{sec:limits}
-A high false-accept rate (FAR) may be due to the sensors, which can share too little, or to the features computed from them. To separate the two, we use one established limit. Suppose that a check accepts co-located devices at a true-accept rate, TAR, and a recording made elsewhere at rate FAR. Maurer's bound for message authentication~\cite{maurer00}, with $A$'s recording, $X$, in place of a secret key, gives
-\begin{equation}
- d(\mathrm{TAR}\,\Vert\,\mathrm{FAR})\ \le\ \I(X;Y),
- \label{eq:far}
-\end{equation}
-where $Y$ is $B$'s recording, $\I(X;Y)$ is their mutual information and $d(a\Vert b)=a\log_2\frac{a}{b}+(1-a)\log_2\frac{1-a}{1-b}$. If two recordings share 3\,bits, for example, a check that accepts 95\% of genuine sessions must accept at least 9\% of replays, irrespective of its features or training. Mutual information is an average, like Shannon entropy, and says nothing about the worst case. We therefore use it only as a limit in this direction, and never as an estimate of security. Appendix~\ref{app:estimator} describes the estimators.
+Sessions from one person or journey resemble each other. The 95\% intervals therefore come from resampling whole people, recordings, sensors or 5-minute stretches of driving rather than single sessions. Where no session accepts the guess, the true rate may still be above zero. For $n$ independent sessions without a success, it is below about $3/n$ with 95\% confidence, and we mark this limit in the figures.

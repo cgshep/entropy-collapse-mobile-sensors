@@ -1,7 +1,7 @@
 # Guessing sensor context (paper code)
 
 Code, derived results and LaTeX source for the paper *Guessing Sensor Context: One Fixed Guess
-Against Context-Based Security Schemes* (IEEE TDSC format, `paper/main.tex`). The paper submits one
+Against Device Pairing Schemes* (IEEE TDSC format, `paper/main.tex`). The paper submits one
 fixed string to every session of five published schemes: FastZIP (car motion), BANDANA (gait),
 H2H (heartbeats), Schuermann and Sigg (sound) and Miettinen et al. (light and noise levels).
 
@@ -28,6 +28,12 @@ python blocklist.py CTX_DATA_DIR AFP.pkl                               # results
 | `run_schemes.py`, `tolerance.py`, `blocklist.py` | The attack on every scheme, its dependence on the error tolerance, and the refusal of common fingerprints |
 
 `cross_scheme.py` joins these results with the FastZIP sessions for the paper's main table and figure.
+`explain_figures.py CTX_DATA_DIR AFP.pkl` draws the two figures that explain the attack: one real gait
+session, and samples of fingerprints from each scheme.
+
+The current paper uses the results above, `sessions.py` and the min-entropy estimates. The offline
+guessing, NFC and road-vibration verifier studies below are kept with their results, but are no
+longer in the paper.
 
 ## FastZIP and NFC
 
@@ -48,7 +54,7 @@ The FastZIP results in the paper are from fingerprints that the FastZIP authors'
 computes; `authors_code/` runs it and `authors_code/collect.py` writes them as `AFP.pkl` (all
 phones) and `AFOL.pkl` (the following car after its oracle time shift). `build_fingerprints.py`
 writes `FP.pkl`, the same fingerprints from our re-implementation, for the comparison in
-Appendix B. The attack scripts take either file and write to `results/`, or to the folder that
+`results/reimplementation/`. The attack scripts take either file and write to `results/`, or to the folder that
 the environment variable `RESULTS` names, e.g. `RESULTS=results/reimplementation python min_entropy.py FP.pkl EA_NON_IID`.
 
 | Script | What it computes |

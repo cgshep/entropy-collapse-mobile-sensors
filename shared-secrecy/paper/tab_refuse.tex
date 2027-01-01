@@ -1,17 +1,17 @@
 \begin{table}[t]
 \centering
-\caption{Refusing fingerprints that any of the $K$ most successful guesses would open. \emph{Ref.}: share of sessions refused. \emph{Next}: share of the remaining sessions that accept the attacker's best other guess. All values are percentages; the list and the guesses come from the training data. For pressure, the search is over whole sessions rather than chunks, hence the small difference from \cref{tab:guess}.}
+\caption{A list of 100 common strings protects every fingerprint except the 32-bit one for gait. The last column gives the share of sessions that were not refused but accept the attacker's best guess from outside the list. For air pressure, the list is built from whole sessions instead of chunks, and so the first guess is slightly weaker than in \cref{fig:guesses}.}
 \label{tab:refuse}
-\footnotesize\setlength{\tabcolsep}{3.4pt}
-\begin{tabular}{@{}lrrrrrrr@{}}
+\footnotesize\setlength{\tabcolsep}{5pt}
+\begin{tabular}{@{}lrrr@{}}
 \toprule
- & No list & \multicolumn{2}{c}{$K=1$} & \multicolumn{2}{c}{$K=10$} & \multicolumn{2}{c}{$K=100$} \\ \cmidrule(lr){2-2}\cmidrule(lr){3-4}\cmidrule(lr){5-6}\cmidrule(l){7-8}
-Context & Guess & Ref. & Next & Ref. & Next & Ref. & Next \\ \midrule
-Gait, 32 bits & 11.7 & 11.7 & 9.6 & 56.8 & 6.6 & 88.7 & 1.1 \\
-Gait, 128 bits & 2.0 & 2.0 & 0.26 & 2.4 & 0 & 3.3 & 0 \\
-Heartbeats & 0.41 & 0.41 & 1.8 & 3.3 & 0.039 & 6.4 & 0.020 \\
-Pressure & 3.8 & 3.8 & 4.5 & 18.5 & 0.97 & 27.2 & 0 \\
-Office light & 93.9 & 93.9 & 0 & 94.2 & 0 & 94.3 & 0 \\
+ & Best guess, & Sessions & Best guess, \\
+Fingerprint & no list & refused & with list \\ \midrule
+Gait, 32 bits & 11.7\% & 88.7\% & 1.1\% \\
+Gait, 128 bits & 2.0\% & 3.3\% & 0 of 1{,}131 \\
+Heartbeats & 0.41\% & 6.4\% & 0.020\% \\
+Air pressure in a car & 3.8\% & 27.2\% & 0 of 1{,}010 \\
+Office light & 93.9\% & 94.3\% & 0 of 118 \\
 \bottomrule
 \end{tabular}
 \end{table}

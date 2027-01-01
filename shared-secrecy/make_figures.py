@@ -138,72 +138,72 @@ def nfc():
 
 
 def guesses():
-    """Uniform bits, min-entropy, the best fixed guess and genuine devices, per scheme."""
-    D = cs.rows()
-    D = D[~D.variant.isin(["Horizontal accel.", "32 bits, repaired", "weekdays, 8 to 18\\,h"])].reset_index(drop=True)
-    lab = {"Car motion": "Car", "Noise level": "Noise", "Light level": "Light"}
-    var = {"Pressure": "pressure", "Yaw rate": "yaw rate", "Vertical accel.": "vertical accel.", "Four signals fused": "four signals", "32-bit version": "32 bits",
-           "128-bit version": "128 bits", "15 intervals": "15 intervals", "70\\% equal, 10\\,s": "70% equal", "60\\% equal, 10\\,s": "60% equal",
-           "5\\,s steps, car": "car", "2\\,min steps, office": "office", "surprisal over $t$": "with safeguard", "surprisal over $t+20$": "with safeguard + 20"}
-    lo = -58
-    fig, ax = plt.subplots(figsize=(7.16, 3.05), layout="constrained")
-    y, ticks, prev = 0.0, [], None
-    for _, r in D.iterrows():
-        k = r.scheme.split("~")[0]
-        y += 0.45 if prev and k != prev else 0
-        for v, mk, c, ms in ((r.log2_uniform, "o", "0.45", 4.4), (-r.h_bits, "D", "#0072B2", 4.0)):
-            if v < lo:
-                ax.plot(lo + 0.9, y, "<", color=c, ms=3.8, mfc="white", mew=0.9, clip_on=False)
-                ax.text(lo + 2.0 + (4.2 if mk == "D" and r.log2_uniform < lo else 0), y, f"$2^{{{v:.0f}}}$", fontsize=7, color=c, va="center")
-            else:
-                ax.plot(v, y, mk, color=c, mfc="white", ms=ms, mew=1.0, zorder=3)
+    """The fixed guess and genuine devices for each scheme, beside the chance that random bits would give."""
+    D = cs.rows().set_index("variant")
+    use = [("32-bit version", "Gait, shorter version (32 bits, 8 forgiven)"), ("128-bit version", "Gait, longer version (128 bits, 25 forgiven)"), ("15 intervals", "Heartbeats (60 bits, weighted test)"), None,
+           ("2\\,min steps, office", "Office light, all week (60 bits, 6 forgiven)"), ("surprisal over $t$", "Office light, after the scheme's check"),
+           ("surprisal over $t+20$", "Office light, after a stricter check"), None,
+           ("Pressure", "Car, air pressure only (60 bits, 4 forgiven)"), ("Four signals fused", "Car, four signals combined (152 bits, 30 forgiven)"), None,
+           ("70\\% equal, 10\\,s", "Sound in a car (496 bits, 148 forgiven)"), ("5\\,s steps, car", "Noise level in a car (60 bits, 6 forgiven)")]
+    fig, ax = plt.subplots(figsize=(7.16, 2.85))
+    fig.subplots_adjust(left=0.385, right=0.725, top=0.90, bottom=0.215)
+    y, ticks = 0.0, []
+    one_in = lambda p: f"1 in {1 / p:,.0f}" if p > 1e-5 else "1 in $%s10^{%d}$" % ((lambda e, m: ("" if round(m) == 1 else f"{m:.0f}\\times") if m < 9.5 else "")(int(np.floor(-np.log10(p))), 10 ** (-np.log10(p) % 1)), int(np.floor(-np.log10(p))) + (10 ** (-np.log10(p) % 1) >= 9.5))
+    for u in use:
+        if u is None:
+            y += 0.45
+            continue
+        r = D.loc[u[0]]
+        r = r.iloc[0] if isinstance(r, pd.DataFrame) else r
+        p = 100 * 2.0 ** r.log2_uniform
+        ax.plot([0.0125, 100], [y, y], color="0.93", lw=0.8, zorder=0)
         if r.accepted:
-            c = np.log2(r.rate)
-            if r.lo > 0:
-                ax.plot(np.log2([r.lo, r.hi]), [y, y], color="#D55E00", lw=1.3, zorder=2)
-            else:                                                                        # interval reaches zero
-                ax.plot([c, np.log2(r.hi)], [y, y], color="#D55E00", lw=1.3, zorder=2)
-                ax.annotate("", (c - 3.0, y), (c, y), arrowprops=dict(arrowstyle="->", color="#D55E00", lw=1.2, shrinkA=0, shrinkB=0))
-            ax.plot(np.log2(r.rate), y, "s", color="#D55E00", ms=4.8, zorder=4)
+            ax.plot([100 * r.lo, 100 * r.hi], [y, y], color="#D55E00", lw=2.0, zorder=2, solid_capstyle="butt")
+            ax.plot(100 * r.rate, y, "s", color="#D55E00", ms=5.2, zorder=4)
         else:
-            u = np.log2(3 / r.sessions)
-            ax.annotate("", (u - 3.0, y), (u, y), arrowprops=dict(arrowstyle="->", color="#D55E00", lw=1.2, shrinkA=0, shrinkB=0))
-            ax.plot(u, y, "|", color="#D55E00", ms=6, mew=1.3, zorder=4)
-        ax.plot(np.log2(r.genuine), y, "|", color="black", ms=8, mew=1.6, zorder=3)
-        ticks.append((y, f"{lab.get(k, k)}, {var[r.variant]}"))
-        prev, y = k, y + 1
+            v = 300 / r.sessions
+            ax.annotate("", (v * .38, y), (v, y), arrowprops=dict(arrowstyle="->", color="#D55E00", lw=1.2, shrinkA=0, shrinkB=0))
+            ax.plot(v, y, "|", color="#D55E00", ms=7, mew=1.5, zorder=4)
+        ax.plot(100 * r.genuine, y, "o", color="#0072B2", mfc="none", ms=8, mew=1.2, zorder=5)
+        if p > 0.01:
+            ax.plot(p, y, "x", color="0.35", ms=4.5, mew=1.2, zorder=3)
+        ax.text(1.30, y, one_in(p / 100), transform=ax.get_yaxis_transform(), ha="right", va="center", fontsize=7, color="0.3")
+        ax.text(1.71, y, f"{int(r.accepted):,} of {int(r.sessions):,}", transform=ax.get_yaxis_transform(), ha="right", va="center", fontsize=7, color="#A84300")
+        ticks.append((y, u[1])); y += 1
+    ax.text(1.30, -1.05, "If bits were\nrandom", transform=ax.get_yaxis_transform(), ha="right", va="bottom", fontsize=7, color="0.3", linespacing=1.0)
+    ax.text(1.71, -1.05, "Sessions that\naccepted the guess", transform=ax.get_yaxis_transform(), ha="right", va="bottom", fontsize=7, color="#A84300", linespacing=1.0)
     ax.set_yticks([a for a, _ in ticks], [b for _, b in ticks]); ax.tick_params(axis="y", length=0)
-    ax.set_ylim(y - 0.4, -0.6); ax.set_xlim(lo, 0.6)
-    ax.set_xticks([-50, -40, -30, -20, -10, 0], ["$2^{-50}$", "$2^{-40}$", "$2^{-30}$", "$2^{-20}$", "$2^{-10}$", "1"])
-    ax.set_xlabel("Probability that a session accepts the string")
-    ax.grid(axis="x", color="0.92", lw=0.5); ax.set_axisbelow(True)
-    h = [Line2D([], [], color="0.45", marker="o", mfc="white", ms=4.4, lw=0, mew=1.0, label="Uniformly random bits"),
-         Line2D([], [], color="#0072B2", marker="D", mfc="white", ms=4.0, lw=0, mew=1.0, label="Exact guess, from min-entropy"),
-         Line2D([], [], color="#D55E00", marker="s", ms=4.8, lw=1.3, label="One fixed guess, measured"),
-         Line2D([], [], color="#D55E00", marker="|", ms=6, lw=0, mew=1.3, label="None accepted (below 3/n)"),
-         Line2D([], [], color="black", marker="|", ms=8, lw=0, mew=1.6, label="Genuine device")]
-    fig.legend(handles=h, loc="outside lower center", ncols=5, columnspacing=1.1, handlelength=1.5)
+    ax.set_ylim(y - 0.4, -0.8); ax.set_xscale("log"); ax.set_xlim(0.0078, 130)
+    ax.set_xticks([0.01, 0.1, 1, 10, 100], ["0.01%", "0.1%", "1%", "10%", "100%"]); ax.minorticks_off()
+    ax.set_xlabel("Share of sessions")
+    ax.grid(axis="x", color="0.90", lw=0.5); ax.set_axisbelow(True); ax.spines["left"].set_visible(False)
+    h = [Line2D([], [], color="#D55E00", marker="s", ms=5.2, lw=2.0, label="One fixed guess (95% interval)"),
+         Line2D([], [], color="#D55E00", marker="|", ms=7, lw=0, mew=1.5, label="No session accepted it: upper limit"),
+         Line2D([], [], color="0.35", marker="x", ms=4.5, lw=0, mew=1.2, label="If bits were random"),
+         Line2D([], [], color="#0072B2", marker="o", mfc="none", ms=8, lw=0, mew=1.2, label="Genuine devices")]
+    fig.legend(handles=h, loc="lower center", bbox_to_anchor=(0.5, -0.02), ncols=4, columnspacing=1.4, handlelength=1.5)
     fig.savefig(FIG / "guesses.pdf"); plt.close(fig)
 
 
 def tolerance():
-    """Best-guess acceptance against genuine acceptance as the tolerance is loosened."""
+    """The fixed guess against genuine pairs as more errors are forgiven."""
     T = pd.read_csv(R / "tolerance.csv")
-    use = {"Gait, 32 bits": ("#D55E00", "o", 8), "Gait, 128 bits": ("#D55E00", "s", 25), "Sound, 10sec": ("#0072B2", "^", 148), "Sound, 30sec": ("#0072B2", "v", 148),
-           "Noise level, 5sec": ("#009E73", "D", 6)}
-    fig, ax = plt.subplots(figsize=(3.5, 2.5), layout="constrained")
-    for s, (c, m, t) in use.items():
+    use = {"Gait, 32 bits": ("#D55E00", "o", 8, "Gait, 32 bits", (34, 0.017), "-"), "Gait, 128 bits": ("#D55E00", "s", 25, "Gait, 128 bits", (88, 1.5), "--"),
+           "Sound, 10sec": ("#0072B2", "^", 148, "Sound, 10 s", (13, 0.9), "-"), "Sound, 30sec": ("#0072B2", "v", 148, "Sound, 30 s", (63, 0.07), "--"),
+           "Noise level, 5sec": ("#009E73", "D", 6, "Noise level", (44, 11), "-")}
+    fig, ax = plt.subplots(figsize=(3.5, 2.45), layout="constrained")
+    ax.axvline(80, color="0.55", lw=0.8, ls=":", zorder=0)
+    for s, (c, m, t, lab, at, ls) in use.items():
         g = T[T.scheme == s]
         g = g[g.guess > 0]
-        ax.plot(100 * g.genuine, 100 * g.guess, "-" if s in ("Gait, 32 bits", "Sound, 10sec", "Noise level, 5sec") else "--", color=c, lw=1.2)
+        ax.plot(100 * g.genuine, 100 * g.guess, ls, color=c, lw=1.2)
         p = T[(T.scheme == s) & (T.tolerance == t)].iloc[0]
-        ax.plot(100 * p.genuine, max(100 * p.guess, 0.0105), m, color=c, mfc=c if p.guess else "white", ms=4.8, clip_on=False, zorder=4,
-                label=s.replace("10sec", "10 s").replace("30sec", "30 s").replace("5sec", "5 s"))
-    ax.set_yscale("log"); ax.set_ylim(0.01, 100); ax.set_xlim(0, 101)
-    ax.set_yticks([0.01, 0.1, 1, 10, 100], ["0.01", "0.1", "1", "10", "100"])
-    ax.set_xlabel("Genuine pairs accepted (%)"); ax.set_ylabel("One fixed guess accepted (%)")
+        ax.plot(100 * p.genuine, max(100 * p.guess, 0.0105), m, color=c, mfc=c if p.guess else "white", ms=5, clip_on=False, zorder=4)
+        ax.text(*at, lab, color=c, fontsize=7, ha="center", va="center", linespacing=0.95)
+    ax.set_yscale("log"); ax.set_ylim(0.01, 100); ax.set_xlim(0, 101); ax.minorticks_off()
+    ax.set_yticks([0.01, 0.1, 1, 10, 100], ["0.01%", "0.1%", "1%", "10%", "100%"]); ax.set_xticks([0, 20, 40, 60, 80, 100], ["0%", "20%", "40%", "60%", "80%", "100%"])
+    ax.set_xlabel("Genuine pairs accepted"); ax.set_ylabel("Sessions that accept the fixed guess")
     ax.grid(color="0.93", lw=0.5); ax.set_axisbelow(True)
-    fig.legend(loc="outside lower center", ncols=3, columnspacing=0.9, handlelength=1.4)
     fig.savefig(FIG / "tolerance.pdf"); plt.close(fig)
 
 
