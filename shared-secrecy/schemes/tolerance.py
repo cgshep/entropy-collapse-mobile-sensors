@@ -14,12 +14,12 @@ import perils
 from run_schemes import D, OUT, two_cars
 
 
-def curve(name, X, K, folds, gen, n, block=1500):
+def curve(name, X, K, folds, gen, n, extra=(), block=1500):
     """gen: error counts of genuine pairs. The guess is chosen again at every tolerance."""
     T = np.arange(0, n // 2 + 1)
     hit = np.zeros(len(T))
     for tr, te in folds:
-        C = np.vstack([gs.periodic(X.shape[1]), np.unique(X[tr], axis=0)[:6000]])
+        C = np.vstack([gs.periodic(X.shape[1]), *extra, np.unique(X[tr], axis=0)[:6000]])
         S = ((2.0 * X - 1) * K).astype(np.float32)
         best, pick = np.full(len(T), -1.0), np.zeros((len(T), X.shape[1]), np.uint8)
         for i in range(0, len(C), block):
@@ -45,7 +45,7 @@ def gait(n):
             j = np.argsort(-r, kind="stable")[:N]
             X.append(b), who.append(p), K.append(np.isin(np.arange(len(b)), j))
             gen += [(b[j] != w[q, s][0][j]).sum() for q in up if k in up and q != k and (q, s) in w]
-    return curve(f"Gait, {n} bits", np.array(X), np.array(K), gs.by_group(np.array(who)), gen, N)
+    return curve(f"Gait, {n} bits", np.array(X), np.array(K), gs.by_group(np.array(who)), gen, N, [gs.slipped(len(X[0]))])
 
 
 def audio(T):

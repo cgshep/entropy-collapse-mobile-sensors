@@ -26,6 +26,17 @@ def periodic(L, lengths=(4, 8)):
     return np.array([np.resize([(v >> j) & 1 for j in range(p)], L) for p in lengths for v in range(2 ** p)], np.uint8)
 
 
+def slipped(L, mapped=False):
+    """0101... and 1010... of length L, as they are and with one slip by half a period at any position.
+
+    For gait: each bit compares a cycle with the mean of the session's own cycles, so no bit position can
+    have the same value in every cycle, and a plain repeat is never a session's own fingerprint."""
+    n = 2 * L if mapped else L
+    i = np.arange(n)
+    G = np.array([(i + a + (i >= s)) % 2 for a in (0, 1) for s in range(n)], np.uint8)
+    return np.unique(G[:, 1::2], axis=0) if mapped else G
+
+
 def best(cand, S, folds, accept, block=2000):
     """hits (one per session, by the guess that did best on the training sessions), chosen guesses.
     folds: list of (training mask, test mask)."""

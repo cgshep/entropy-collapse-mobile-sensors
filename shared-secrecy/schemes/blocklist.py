@@ -58,7 +58,7 @@ def gait(n):
         for b, r in o[n, "shared"].values():
             X.append(b), who.append(p), K.append(np.isin(np.arange(len(b)), np.argsort(-r, kind="stable")[:N]))
     X, K, who = np.array(X), np.array(K), np.array(who)
-    P = gs.periodic(X.shape[1])
+    P = np.vstack([gs.periodic(X.shape[1]), gs.slipped(X.shape[1])])
     return summarise(f"Gait, {n} bits", [greedy(np.vstack([P, X[tr]]), (X, K), tr, te, gs.hamming(t), who) for tr, te in gs.by_group(who)])
 
 

@@ -39,13 +39,13 @@ def gait(a):
     S = (X, K)
     folds = gs.by_group(who)
     hit, chosen = np.zeros(len(X), bool), []
-    P = gs.periodic(X.shape[1])
+    P = np.vstack([gs.periodic(X.shape[1]), gs.slipped(X.shape[1], "map" in f)])
     acc = gs.hamming(t)
     for tr, te in folds:
         c = np.vstack([P, X[tr]])
         h, g = gs.best(c, S, [(tr, te)], acc)
         hit[te] = h[te]
-        chosen.append("".join(map(str, g[0][:16])))
+        chosen.append("".join(map(str, g[0])))
     lo, hi = gs.interval(hit, who)
     h = gs.min_entropy(X)
     return dict(scheme="BANDANA", variant=f"{n} bits, {cut} cuts, {f}", bits=N, tolerance=t, published=gs.uniform_hamming(N, t), h_per_bit=h,
@@ -69,7 +69,7 @@ def heart(how):
         c = np.vstack([const, T.reshape(len(T), -1)[rng.permutation(len(T))[:1000]]])
         h, g = gs.best(c, (X.reshape(len(X), -1),), [(tr, te)], h2h.accept)
         hit[te] = h[te]
-        chosen.append("".join(map(str, g[0][:16])))
+        chosen.append("".join(map(str, g[0])))
     gen = []
     if not isinstance(how, tuple):
         for k, f in R.items():

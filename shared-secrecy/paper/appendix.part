@@ -9,7 +9,7 @@ Mutual information is used only in~\eqref{eq:far}, as a limit on what any check 
 
 \section{Implementation Choices}
 \label{app:checks}
-\runin{Gait} BANDANA's authors use an orientation filter with gyroscope input to isolate vertical acceleration, and we take gravity to be the acceleration below 0.3\,Hz. With the Madgwick filter, the fixed string opens 12.2\% of 32-bit sessions rather than 10.5\%, but fewer genuine pairs agree. We also cut both devices' signals into cycles at the same instants. If each device detects its own cycles, the string opens 10.6\% of 32-bit and 1.4\% of 128-bit sessions, but only about 0.5\% of genuine 128-bit pairs are accepted. Our choices thus favour the scheme. \Cref{tab:guess} counts genuine pairs among the body positions that stay upright. Over all seven positions, 55\% and 38\% are accepted for the two lengths.
+\runin{Gait} BANDANA's authors use an orientation filter with gyroscope input to isolate vertical acceleration, and we take gravity to be the acceleration below 0.3\,Hz. With the Madgwick filter, the fixed string opens 11.9\% of 32-bit sessions rather than 11.7\%, and 0.94\% of 128-bit sessions rather than 2.0\%, but fewer genuine pairs agree. We also cut both devices' signals into cycles at the same instants. If each device detects its own cycles, the string opens 10.9\% of 32-bit and 2.4\% of 128-bit sessions, but only about 0.5\% of genuine 128-bit pairs are accepted. Our choices thus favour genuine pairs. \Cref{tab:guess} counts genuine pairs among the body positions that stay upright. Over all seven positions, 55\% and 38\% are accepted for the two lengths.
 
 \input{tab_fastzip}
 \input{tab_authors}
